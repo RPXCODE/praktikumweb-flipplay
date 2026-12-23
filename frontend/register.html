@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Daftar akun pengguna baru FlipPlay dengan role default user." />
+    <title>REGISTER — FLIPPLAY</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+            --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+            --color-bone: #e8e6e1;
+            --color-concrete: #c9c8c4;
+            --color-ivory: #f8f7f4;
+            --color-ink: #111111;
+        }
+    </style>
+    <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="flex min-h-screen flex-col bg-bone font-sans text-ink antialiased selection:bg-ink selection:text-white">
+    <!-- Top Micro Utility Bar -->
+    <div class="bg-[#0b0b0b] text-white">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 text-[9px] font-medium uppercase tracking-[0.18em] sm:px-6 lg:px-8">
+            <p class="truncate">FlipPlay Account • Registrasi Pengguna Baru (Role Default: User)</p>
+            <div class="hidden items-center gap-4 text-white/80 sm:flex">
+                <a href="./index.html" class="transition hover:text-white">Home</a>
+                <span aria-hidden="true">|</span>
+                <a href="./login.html" class="transition hover:text-white">Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar GAZU -->
+    <header class="border-b border-black/8 bg-bone/95 backdrop-blur-md">
+        <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8" aria-label="Navigasi Utama">
+            <ul class="hidden items-center gap-6 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/75 lg:flex">
+                <li><a href="./index.html" class="transition hover:text-ink">Home</a></li>
+                <li><a href="./index.html#api-catalog" class="transition hover:text-ink">Catalog API</a></li>
+                <li><a href="./vibe-grid.html" class="transition hover:text-ink">Vibe Grid</a></li>
+            </ul>
+
+            <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Buka menu" class="p-1 text-ink lg:hidden">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+
+            <a href="./index.html" class="font-display text-2xl font-extrabold uppercase tracking-[0.14em] text-ink sm:text-[26px]">
+                FLIPPLAY
+            </a>
+
+            <div class="flex items-center gap-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink">
+                <a href="./login.html" class="text-ink/70 transition hover:text-ink">Login</a>
+                <a href="./register.html" class="border-b border-ink pb-0.5" aria-current="page">Register</a>
+            </div>
+        </nav>
+
+        <div id="mobile-menu" class="hidden border-t border-black/10 bg-bone px-4 pb-4 pt-3 lg:hidden">
+            <ul class="flex flex-col gap-2 text-xs font-semibold uppercase tracking-[0.18em]">
+                <li><a href="./index.html" class="block py-1.5">Home</a></li>
+                <li><a href="./vibe-grid.html" class="block py-1.5">The Vibe Grid</a></li>
+                <li><a href="./login.html" class="block py-1.5">Login</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- Main Editorial Register Split -->
+    <main class="flex flex-1 items-center py-12 sm:py-16">
+        <div class="mx-auto grid w-full max-w-5xl grid-cols-1 overflow-hidden border border-black/12 bg-ivory shadow-sm lg:grid-cols-12">
+            <!-- Left Visual Editorial Panel -->
+            <section class="flex flex-col justify-between bg-ink p-8 text-white sm:p-10 lg:col-span-5">
+                <div>
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.24em] text-neutral-400">NEW MEMBER • MODUL 5 &amp; 6</p>
+                    <h1 class="mt-3 font-display text-4xl font-black uppercase leading-[0.95] tracking-tight text-white">
+                        JOIN<br />FLIPPLAY
+                    </h1>
+                    <p class="mt-4 text-xs leading-relaxed text-neutral-300">
+                        Buat akun baru untuk menyimpan film &amp; musik favorit ke dalam <strong>Koleksi Pribadi</strong> yang tersimpan di database Laravel.
+                    </p>
+                </div>
+
+                <div class="mt-10 border-t border-white/15 pt-5 text-[11px] leading-relaxed text-neutral-400">
+                    <p class="font-semibold uppercase tracking-[0.18em] text-white">Keamanan RBAC</p>
+                    <p class="mt-1.5">
+                        Sesuai ketentuan Modul 5, akun yang mendaftar melalui form ini otomatis mendapatkan role default <strong class="text-white">user</strong> dan tidak dapat mengubah role dari request registrasi.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Right Form Panel -->
+            <section class="p-8 sm:p-10 lg:col-span-7">
+                <p class="text-[10px] font-semibold uppercase tracking-[0.22em] text-neutral-500">Create Account</p>
+                <h2 class="mt-1 font-display text-2xl font-extrabold uppercase tracking-tight text-ink">Registrasi Pengguna Baru</h2>
+
+                <form id="register-form" novalidate class="mt-6 space-y-5">
+                    <div>
+                        <label for="register-name" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Nama Lengkap</label>
+                        <input
+                            id="register-name"
+                            name="name"
+                            type="text"
+                            autocomplete="name"
+                            placeholder="Nama Lengkap Anda"
+                            required
+                            class="mt-2 w-full border border-black/25 bg-white px-4 py-3 text-sm text-ink placeholder-neutral-400 outline-none transition focus:border-ink"
+                        />
+                        <p data-error-for="name" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                    </div>
+
+                    <div>
+                        <label for="register-email" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Alamat Email</label>
+                        <input
+                            id="register-email"
+                            name="email"
+                            type="email"
+                            autocomplete="email"
+                            placeholder="userbaru@flipplay.test"
+                            required
+                            class="mt-2 w-full border border-black/25 bg-white px-4 py-3 text-sm text-ink placeholder-neutral-400 outline-none transition focus:border-ink"
+                        />
+                        <p data-error-for="email" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                    </div>
+
+                    <div>
+                        <label for="register-password" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Password (Minimal 6 Karakter)</label>
+                        <input
+                            id="register-password"
+                            name="password"
+                            type="password"
+                            autocomplete="new-password"
+                            placeholder="Minimal 6 karakter"
+                            required
+                            class="mt-2 w-full border border-black/25 bg-white px-4 py-3 text-sm text-ink placeholder-neutral-400 outline-none transition focus:border-ink"
+                        />
+                        <p data-error-for="password" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                    </div>
+
+                    <div id="register-alert" class="hidden" role="alert"></div>
+
+                    <button
+                        type="submit"
+                        class="w-full bg-ink px-8 py-3.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-white transition hover:bg-neutral-800"
+                    >
+                        Create Account
+                    </button>
+                </form>
+
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-black/10 pt-5 text-xs text-neutral-600">
+                    <span>Sudah memiliki akun?</span>
+                    <a href="./login.html" class="border-b border-ink pb-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink transition hover:opacity-65">
+                        Masuk Sekarang &rarr;
+                    </a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="bg-ink py-5 text-center text-[10px] uppercase tracking-[0.18em] text-neutral-400">
+        &copy; 2026 FLIPPLAY — JWT Auth &amp; Role-Based Access Control
+    </footer>
+
+    <script src="./js/config.js" defer></script>
+    <script src="./js/api.js" defer></script>
+    <script src="./js/auth.js" defer></script>
+</body>
+</html>

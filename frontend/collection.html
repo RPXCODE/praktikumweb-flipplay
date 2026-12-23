@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Koleksi Pribadi FlipPlay — Kelola playlist/watchlist media pribadi Anda yang terhubung ke relasi Many-to-Many Laravel API." />
+    <title>MY COLLECTION — FLIPPLAY</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+            --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+            --color-bone: #e8e6e1;
+            --color-concrete: #c9c8c4;
+            --color-ivory: #f8f7f4;
+            --color-ink: #111111;
+        }
+    </style>
+    <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="flex min-h-screen flex-col bg-ivory font-sans text-ink antialiased selection:bg-ink selection:text-white">
+    <!-- Top Micro Utility Bar -->
+    <div class="bg-[#0b0b0b] text-white">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 text-[9px] font-medium uppercase tracking-[0.18em] sm:px-6 lg:px-8">
+            <p class="truncate">My Collection • Modul 4 Relasi Many-to-Many (Attach / Detach) + JWT</p>
+            <div class="hidden items-center gap-4 text-white/80 sm:flex">
+                <a href="./index.html#api-catalog" class="transition hover:text-white">Catalog API</a>
+                <span aria-hidden="true">|</span>
+                <a href="./vibe-grid.html" class="transition hover:text-white">The Vibe Grid</a>
+                <span data-auth-creator class="hidden" aria-hidden="true">|</span>
+                <a data-auth-creator href="./creator-studio.html" class="hidden transition hover:text-white">Creator Studio</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Navbar GAZU -->
+    <header class="sticky top-0 z-40 border-b border-black/8 bg-bone/95 backdrop-blur-md">
+        <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8" aria-label="Navigasi Koleksi">
+            <ul class="hidden items-center gap-6 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/75 lg:flex">
+                <li><a href="./index.html" class="transition hover:text-ink">Home</a></li>
+                <li><a href="./index.html#api-catalog" class="transition hover:text-ink">Catalog API</a></li>
+                <li><a href="./vibe-grid.html" class="transition hover:text-ink">Vibe Grid</a></li>
+                <li data-auth-creator class="hidden"><a href="./creator-studio.html" class="transition hover:text-ink">Creator Studio</a></li>
+            </ul>
+
+            <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Buka menu" class="p-1 text-ink lg:hidden">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+
+            <a href="./index.html" class="font-display text-2xl font-extrabold uppercase tracking-[0.14em] text-ink sm:text-[26px]">
+                FLIPPLAY
+            </a>
+
+            <div class="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink sm:gap-4">
+                <span class="hidden border border-ink px-2 py-0.5 text-[9px]" data-user-role>USER</span>
+                <span class="hidden max-w-[130px] truncate text-ink/80 md:inline" data-user-name></span>
+                <button type="button" data-logout-btn class="border border-ink px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink transition hover:bg-ink hover:text-white">
+                    Logout
+                </button>
+            </div>
+        </nav>
+
+        <div id="mobile-menu" class="hidden border-t border-black/10 bg-bone px-4 pb-4 pt-3 lg:hidden">
+            <ul class="flex flex-col gap-2 text-xs font-semibold uppercase tracking-[0.18em]">
+                <li><a href="./index.html" class="block py-1.5">Home</a></li>
+                <li><a href="./vibe-grid.html" class="block py-1.5">The Vibe Grid</a></li>
+                <li data-auth-creator class="hidden"><a href="./creator-studio.html" class="block py-1.5">Creator Studio</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="flex-1">
+        <!-- Editorial Header -->
+        <section class="border-b border-black/10 bg-bone">
+            <div class="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 py-10 sm:px-6 lg:flex-row lg:items-end lg:px-8">
+                <div>
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.24em] text-neutral-600">MODUL 4 &amp; 5 • PERSONAL LIBRARY</p>
+                    <h1 class="mt-2 font-display text-4xl font-black uppercase leading-none tracking-tight text-ink sm:text-5xl">
+                        MY COLLECTION
+                    </h1>
+                    <p id="profile-subtitle" class="mt-3 max-w-xl text-sm text-neutral-700">
+                        Memuat profil pengguna dan koleksi media pribadi Anda...
+                    </p>
+                </div>
+
+                <!-- Quick Attach Form (Custom Action POST /api/users/{user}/collection) -->
+                <form id="attach-form" class="flex flex-col gap-2 sm:flex-row sm:items-end">
+                    <div>
+                        <label for="attach-media-select" class="block text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-600">
+                            Tambah Media ke Koleksi
+                        </label>
+                        <select id="attach-media-select" name="media_id" class="mt-1 w-full min-w-[240px] border border-black/25 bg-white px-3 py-2.5 text-xs text-ink outline-none focus:border-ink">
+                            <option value="">Memuat daftar katalog...</option>
+                        </select>
+                    </div>
+                    <button id="attach-submit-btn" type="submit" class="bg-ink px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-neutral-800">
+                        + Tambah
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Feedback Alert -->
+        <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+            <div id="collection-toast" class="hidden border px-4 py-3 text-xs font-medium" role="status"></div>
+        </div>
+
+        <!-- Collection Grid -->
+        <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+            <div id="collection-loading" role="status" aria-live="polite">
+                <div class="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-ink">
+                    <span class="h-4 w-4 animate-spin rounded-full border-2 border-ink border-t-transparent"></span>
+                    <span>Memuat koleksi pribadi dari database Laravel...</span>
+                </div>
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="aspect-[3/4] animate-pulse bg-[#e2e0da]"></div>
+                    <div class="aspect-[3/4] animate-pulse bg-[#e2e0da]"></div>
+                </div>
+            </div>
+
+            <div id="collection-error" class="hidden border border-red-300 bg-red-50 p-10 text-center" role="alert">
+                <h2 class="font-display text-sm font-bold uppercase tracking-[0.18em] text-red-800">Gagal Memuat Koleksi</h2>
+                <p id="collection-error-message" class="mt-2 text-xs text-red-700"></p>
+                <button id="collection-retry-btn" type="button" class="mt-5 bg-ink px-6 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white">
+                    Coba Lagi
+                </button>
+            </div>
+
+            <div id="collection-empty" class="hidden border border-black/15 bg-bone p-12 text-center">
+                <h2 class="font-display text-base font-bold uppercase tracking-[0.18em] text-ink">Koleksi Anda Masih Kosong</h2>
+                <p class="mt-2 text-xs text-neutral-600">Pilih media dari dropdown di atas atau simpan dari halaman Katalog Utama.</p>
+                <a href="./index.html#api-catalog" class="mt-5 inline-block bg-ink px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-white">
+                    Jelajahi Katalog &rarr;
+                </a>
+            </div>
+
+            <div id="collection-grid" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"></div>
+        </section>
+    </main>
+
+    <footer class="bg-ink py-6 text-center text-[10px] uppercase tracking-[0.18em] text-neutral-400">
+        &copy; 2026 FLIPPLAY — Personal Collection (Laravel Eloquent Many-to-Many)
+    </footer>
+
+    <script src="./js/config.js" defer></script>
+    <script src="./js/api.js" defer></script>
+    <script src="./js/collection.js" defer></script>
+</body>
+</html>

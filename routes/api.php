@@ -1,29 +1,59 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CreatorStudioController;
 use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\UserCollectionController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| API Routes - FlipPlay REST API (Modul 4)
+| API Routes - FlipPlay REST API (Modul 4 + Modul 5: JWT, RBAC, File Upload)
 |--------------------------------------------------------------------------
-| Seluruh endpoint didaftarkan di sini dan dapat diverifikasi melalui:
-| php artisan route:list
+| Terpisah jelas antara Public Routes dan Protected Routes menggunakan
+| Route Group dan Middleware (auth:api & role:creator).
 |
 */
 
-// 1. Endpoint CRUD Standar Entitas Media (index, show, store, update, destroy)
-Route::apiResource('media', MediaController::class);
+// =========================================================================
+// 1. PUBLIC ROUTES (Dapat diakses tanpa token JWT)
+// =========================================================================
+Route::prefix('auth')->group(function () {
+    Route::post('register', [AuthController::class, 'register'])->name('auth.register');
+    Route::post('login', [AuthController::class, 'login'])->name('auth.login');
+});
 
-// 2. Endpoint Pengguna (Daftar Pengguna & Profil)
-Route::get('users', [UserCollectionController::class, 'index']);
-Route::get('users/{user}', [UserCollectionController::class, 'show']);
+// Katalog media publik (Read-only)
+Route::get('media', [MediaController::class, 'index'])->name('media.index');
+Route::get('media/{medium}', [MediaController::class, 'show'])->name('media.show');
 
-// 3. Custom Actions: Manajemen Relasi Koleksi Media Pengguna (belongsToMany)
-// - Menampilkan koleksi media milik pengguna
-Route::get('users/{user}/collection', [UserCollectionController::class, 'getCollection']);
-// - Menambahkan media ke koleksi pengguna (attach)
-Route::post('users/{user}/collection', [UserCollectionController::class, 'attachMedia']);
-// - Menghapus media dari koleksi pengguna (detach)
-Route::delete('users/{user}/collection/{mediaId}', [UserCollectionController::class, 'detachMedia']);
+// =========================================================================
+// 2. PROTECTED ROUTES (Wajib autentikasi JWT melalui middleware auth:api)
+// =========================================================================
+Route::middleware('auth:api')->group(function () {
+
+    // Autentikasi user aktif
+    Route::prefix('auth')->group(function () {
+        Route::post('logout', [AuthController::class, 'logout'])->name('auth.logout');
+        Route::get('me', [AuthController::class, 'me'])->name('auth.me');
+    });
+
+    // Pengguna & Koleksi Pribadi (dapat diakses role user maupun creator)
+    Route::get('users', [UserCollectionController::class, 'index'])->name('users.index');
+    Route::get('users/{user}', [UserCollectionController::class, 'show'])->name('users.show');
+    Route::get('users/{user}/collection', [UserCollectionController::class, 'getCollection'])->name('users.collection.index');
+    Route::post('users/{user}/collection', [UserCollectionController::class, 'attachMedia'])->name('users.collection.attach');
+    Route::delete('users/{user}/collection/{mediaId}', [UserCollectionController::class, 'detachMedia'])->name('users.collection.detach');
+
+    // =====================================================================
+    // 3. CREATOR STUDIO ROUTES (Wajib JWT + Role 'creator' melalui RBAC)
+    // =====================================================================
+    Route::middleware('role:creator')
+        ->prefix('creator-studio')
+        ->name('creator-studio.')
+        ->group(function () {
+            Route::apiResource('media', CreatorStudioController::class);
+            Route::post('media/{medium}/thumbnail', [CreatorStudioController::class, 'uploadThumbnail'])
+                ->name('media.thumbnail');
+        });
+});

@@ -43,6 +43,7 @@ class UpdateMediaRequest extends FormRequest
             'age_rating' => ['nullable', 'string', 'max:20'],
             'artist' => ['nullable', 'string', 'max:255'],
             'album' => ['nullable', 'string', 'max:255'],
+            'thumbnail' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -58,6 +59,9 @@ class UpdateMediaRequest extends FormRequest
             'title.unique' => 'Judul media sudah digunakan oleh media lain.',
             'type.in' => 'Jenis media harus bernilai movie atau music.',
             'duration_minutes.min' => 'Durasi media minimal 1 menit.',
+            'thumbnail.image' => 'Thumbnail harus berupa file gambar.',
+            'thumbnail.mimes' => 'Format thumbnail harus jpg, jpeg, png, atau webp.',
+            'thumbnail.max' => 'Ukuran thumbnail maksimal 2 MB (2048 KB).',
         ];
     }
 }

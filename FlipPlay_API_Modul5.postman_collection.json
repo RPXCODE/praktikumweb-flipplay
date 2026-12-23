@@ -1,0 +1,495 @@
+{
+	"info": {
+		"_postman_id": "flipplay-modul5-inti",
+		"name": "FlipPlay API - Modul 5 (Inti Demo)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+		{ "key": "user_token", "value": "" },
+		{ "key": "creator_token", "value": "" },
+		{ "key": "created_media_id", "value": "1" },
+		{ "key": "thumbnail_url", "value": "" }
+	],
+	"item": [
+		{
+			"name": "1. Auth JWT",
+			"item": [
+				{
+					"name": "Register (Role tetap default user) [201]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"User Baru\",\n    \"email\": \"userbaru@example.com\",\n    \"password\": \"password123\",\n    \"role\": \"creator\"\n}"
+						},
+						"url": "{{base_url}}/auth/register"
+					}
+				},
+				{
+					"name": "Register Gagal (Validasi) [422]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"\",\n    \"email\": \"himam@example.com\",\n    \"password\": \"123\"\n}"
+						},
+						"url": "{{base_url}}/auth/register"
+					}
+				},
+				{
+					"name": "Login User [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const j = pm.response.json();",
+									"if (j.access_token) pm.collectionVariables.set('user_token', j.access_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"himam@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": "{{base_url}}/auth/login"
+					}
+				},
+				{
+					"name": "Login Creator [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const j = pm.response.json();",
+									"if (j.access_token) pm.collectionVariables.set('creator_token', j.access_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"creator@flipplay.test\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": "{{base_url}}/auth/login"
+					}
+				},
+				{
+					"name": "Login Gagal (Password Salah) [401]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"himam@example.com\",\n    \"password\": \"salah123\"\n}"
+						},
+						"url": "{{base_url}}/auth/login"
+					}
+				},
+				{
+					"name": "Me (Klik lagi setelah Logout -> 401) [200/401]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": "{{base_url}}/auth/me"
+					}
+				},
+				{
+					"name": "Logout User (Blacklist Token) [200]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": "{{base_url}}/auth/logout"
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Proteksi Route & RBAC",
+			"item": [
+				{
+					"name": "Public Route - List Media (Tanpa Token) [200]",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": "{{base_url}}/media"
+					}
+				},
+				{
+					"name": "Protected Route Tanpa Token (Ditolak) [401]",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": "{{base_url}}/creator-studio/media"
+					}
+				},
+				{
+					"name": "Protected Route Token Rusak (Ditolak) [401]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "abc.def.ghi", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": "{{base_url}}/creator-studio/media"
+					}
+				},
+				{
+					"name": "Role User Akses Creator Studio (Ditolak) [403]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": "{{base_url}}/creator-studio/media"
+					}
+				},
+				{
+					"name": "Role User Tambah Konten Creator Studio (Ditolak) [403]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Film Tanpa Izin\",\n    \"type\": \"movie\",\n    \"genre\": \"Action\",\n    \"duration_minutes\": 120,\n    \"release_year\": 2025,\n    \"director\": \"Unknown\",\n    \"age_rating\": \"PG-13\"\n}"
+						},
+						"url": "{{base_url}}/creator-studio/media"
+					}
+				},
+				{
+					"name": "Role User Update Konten Creator Studio (Ditolak) [403]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "PUT",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"genre\": \"Drama\",\n    \"duration_minutes\": 130\n}"
+						},
+						"url": "{{base_url}}/creator-studio/media/1"
+					}
+				},
+				{
+					"name": "Role User Hapus Konten Creator Studio (Ditolak) [403]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "DELETE",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": "{{base_url}}/creator-studio/media/1"
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Creator Studio CRUD (Role Creator)",
+			"item": [
+				{
+					"name": "List Konten [200]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": "{{base_url}}/creator-studio/media"
+					}
+				},
+				{
+					"name": "Tambah Konten [201]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const j = pm.response.json();",
+									"if (j.data && j.data.id) pm.collectionVariables.set('created_media_id', String(j.data.id));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Dune: Part Two\",\n    \"type\": \"movie\",\n    \"genre\": \"Sci-Fi\",\n    \"duration_minutes\": 166,\n    \"release_year\": 2024,\n    \"director\": \"Denis Villeneuve\",\n    \"age_rating\": \"PG-13\"\n}"
+						},
+						"url": "{{base_url}}/creator-studio/media"
+					}
+				},
+				{
+					"name": "Tambah Konten Gagal (Validasi) [422]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"\",\n    \"type\": \"movie\",\n    \"genre\": \"Sci-Fi\",\n    \"duration_minutes\": 120,\n    \"release_year\": 2024\n}"
+						},
+						"url": "{{base_url}}/creator-studio/media"
+					}
+				},
+				{
+					"name": "Update Konten [200]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "PUT",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"genre\": \"Sci-Fi Adventure\",\n    \"duration_minutes\": 168\n}"
+						},
+						"url": "{{base_url}}/creator-studio/media/{{created_media_id}}"
+					}
+				},
+				{
+					"name": "Detail Konten [200]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": "{{base_url}}/creator-studio/media/{{created_media_id}}"
+					}
+				},
+				{
+					"name": "Update Konten Tidak Ditemukan [404]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "PUT",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"genre\": \"Action\",\n    \"duration_minutes\": 120\n}"
+						},
+						"url": "{{base_url}}/creator-studio/media/99999"
+					}
+				},
+				{
+					"name": "Hapus Konten [200]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "DELETE",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": "{{base_url}}/creator-studio/media/{{created_media_id}}"
+					}
+				},
+				{
+					"name": "Hapus Konten Tidak Ditemukan [404]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "DELETE",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": "{{base_url}}/creator-studio/media/99999"
+					}
+				}
+			]
+		},
+		{
+			"name": "4. File Upload Thumbnail",
+			"item": [
+				{
+					"name": "Upload Thumbnail Gambar (.jpg/.png <= 2MB) [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const j = pm.response.json();",
+									"if (j.data && j.data.thumbnail_url) pm.collectionVariables.set('thumbnail_url', j.data.thumbnail_url);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{ "key": "thumbnail", "type": "file", "src": "" }
+							]
+						},
+						"url": "{{base_url}}/creator-studio/media/1/thumbnail"
+					}
+				},
+				{
+					"name": "Update / Ganti Thumbnail (_method=PUT) [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const j = pm.response.json();",
+									"if (j.data && j.data.thumbnail_url) pm.collectionVariables.set('thumbnail_url', j.data.thumbnail_url);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{ "key": "_method", "value": "PUT", "type": "text" },
+								{ "key": "thumbnail", "type": "file", "src": "" }
+							]
+						},
+						"url": "{{base_url}}/creator-studio/media/1"
+					}
+				},
+				{
+					"name": "Buka URL Publik Thumbnail [200]",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{thumbnail_url}}"
+					}
+				},
+				{
+					"name": "Upload Gagal (File Salah / Kosong) [422]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{ "key": "thumbnail", "type": "file", "src": "" }
+							]
+						},
+						"url": "{{base_url}}/creator-studio/media/1/thumbnail"
+					}
+				},
+				{
+					"name": "Upload Gagal (Ukuran Melebihi Batas) [422]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "thumbnail",
+									"type": "file",
+									"src": "",
+									"description": "Pilih file gambar > 2 MB (batas max:2048 KB di UploadThumbnailRequest)"
+								}
+							]
+						},
+						"url": "{{base_url}}/creator-studio/media/1/thumbnail"
+					}
+				}
+			]
+		}
+	]
+}

@@ -13,8 +13,12 @@ class MediaSeeder extends Seeder
      */
     public function run(): void
     {
+        $creator = User::where('email', 'creator@flipplay.test')->first();
+        $creatorId = $creator?->id;
+
         $movies = [
             [
+                'creator_id' => $creatorId,
                 'title' => 'Inception',
                 'type' => 'movie',
                 'genre' => 'Sci-Fi',
@@ -24,6 +28,7 @@ class MediaSeeder extends Seeder
                 'age_rating' => 'PG-13',
             ],
             [
+                'creator_id' => $creatorId,
                 'title' => 'Interstellar',
                 'type' => 'movie',
                 'genre' => 'Sci-Fi',
@@ -33,6 +38,7 @@ class MediaSeeder extends Seeder
                 'age_rating' => 'PG-13',
             ],
             [
+                'creator_id' => $creatorId,
                 'title' => 'Spirited Away',
                 'type' => 'movie',
                 'genre' => 'Animation',
@@ -45,6 +51,7 @@ class MediaSeeder extends Seeder
 
         $musics = [
             [
+                'creator_id' => $creatorId,
                 'title' => 'Bohemian Rhapsody',
                 'type' => 'music',
                 'genre' => 'Rock',
@@ -54,6 +61,7 @@ class MediaSeeder extends Seeder
                 'album' => 'A Night at the Opera',
             ],
             [
+                'creator_id' => $creatorId,
                 'title' => 'Viva La Vida',
                 'type' => 'music',
                 'genre' => 'Alternative',
@@ -63,6 +71,7 @@ class MediaSeeder extends Seeder
                 'album' => 'Viva la Vida',
             ],
             [
+                'creator_id' => $creatorId,
                 'title' => 'Sialan',
                 'type' => 'music',
                 'genre' => 'Pop',
@@ -74,10 +83,10 @@ class MediaSeeder extends Seeder
         ];
 
         foreach (array_merge($movies, $musics) as $item) {
-            Media::firstOrCreate(['title' => $item['title']], $item);
+            Media::updateOrCreate(['title' => $item['title']], $item);
         }
 
-        // Hubungkan media awal ke koleksi user IQODHUL HIMAM (seperti simulasi Modul 3)
+        // Hubungkan media awal ke koleksi user IQODHUL HIMAM (melanjutkan Modul 4)
         $user = User::where('email', 'himam@example.com')->first();
         if ($user) {
             $initialMediaIds = Media::whereIn('title', ['Inception', 'Bohemian Rhapsody'])->pluck('id');

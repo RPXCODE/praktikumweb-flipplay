@@ -26,7 +26,9 @@ class MediaResource extends JsonResource
             'age_rating' => $this->when($this->type === 'movie', $this->age_rating),
             'artist' => $this->when($this->type === 'music', $this->artist),
             'album' => $this->when($this->type === 'music', $this->album),
-            // Menggunakan whenLoaded sesuai ketentuan demo Modul 4
+            'thumbnail_path' => $this->thumbnail,
+            'thumbnail_url' => $this->thumbnail_url,
+            'creator' => new UserResource($this->whenLoaded('creator')),
             'collected_by_users' => UserResource::collection($this->whenLoaded('users')),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

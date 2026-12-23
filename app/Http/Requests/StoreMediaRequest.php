@@ -33,6 +33,8 @@ class StoreMediaRequest extends FormRequest
             // Field khusus Music
             'artist' => ['nullable', 'string', 'max:255', 'required_if:type,music'],
             'album' => ['nullable', 'string', 'max:255'],
+            // Opsional file upload thumbnail saat membuat konten
+            'thumbnail' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -55,6 +57,10 @@ class StoreMediaRequest extends FormRequest
             'release_year.required' => 'Tahun rilis wajib diisi.',
             'director.required_if' => 'Sutradara wajib diisi jika jenis media adalah movie.',
             'artist.required_if' => 'Nama artis wajib diisi jika jenis media adalah music.',
+            'thumbnail.file' => 'Thumbnail harus berupa file yang valid.',
+            'thumbnail.image' => 'Thumbnail harus berupa file gambar.',
+            'thumbnail.mimes' => 'Format thumbnail harus jpg, jpeg, png, atau webp.',
+            'thumbnail.max' => 'Ukuran thumbnail maksimal 2 MB (2048 KB).',
         ];
     }
 }

@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="FlipPlay — Platform hiburan digital generasi baru yang menggabungkan streaming Anime & Drama serta digital reading Manga & Light Novel dalam satu aplikasi web." />
+    <title>FLIPPLAY — Streaming Video &amp; Digital Reading</title>
+
+    <!-- Google Fonts: Montserrat untuk tipografi editorial tebal + Inter untuk body bersih -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS v4 via CDN + Custom @theme -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+            --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+            --color-bone: #e8e6e1;
+            --color-concrete: #c9c8c4;
+            --color-ivory: #f8f7f4;
+            --color-ink: #111111;
+        }
+    </style>
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="bg-ivory font-sans text-ink antialiased selection:bg-ink selection:text-white">
+    <!-- ==================== TOP MICRO UTILITY BAR (IDENTIK REFERENSI GAZU) ==================== -->
+    <div class="bg-[#0b0b0b] text-white">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 text-[9px] font-medium uppercase tracking-[0.18em] sm:px-6 lg:px-8">
+            <p class="truncate">Streaming Anime &amp; Drama • Digital Reading Manga &amp; Light Novel</p>
+            <div class="hidden items-center gap-4 text-white/80 sm:flex">
+                <a href="./vibe-grid.html" class="transition hover:text-white">The Vibe Grid</a>
+                <span aria-hidden="true">|</span>
+                <a href="#api-catalog" class="transition hover:text-white">Catalog API</a>
+                <span data-auth-user class="hidden" aria-hidden="true">|</span>
+                <a data-auth-user href="./collection.html" class="hidden transition hover:text-white">My Collection</a>
+                <span data-auth-creator class="hidden" aria-hidden="true">|</span>
+                <a data-auth-creator href="./creator-studio.html" class="hidden font-bold text-white transition hover:opacity-80">Creator Studio</a>
+                <span aria-hidden="true">|</span>
+                <a href="#contact" class="transition hover:text-white">Contact</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HEADER & NAVBAR (SEMANTIK: header + nav) ==================== -->
+    <header class="sticky top-0 z-50 border-b border-black/8 bg-bone/95 backdrop-blur-md">
+        <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8" aria-label="Navigasi Utama">
+            <!-- Left: 4 Kategori Utama FlipPlay (Sesuai Studi Kasus Modul 1) -->
+            <ul class="hidden items-center gap-6 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/80 lg:flex">
+                <li><a href="#categories" class="transition hover:text-ink">Anime</a></li>
+                <li><a href="#categories" class="transition hover:text-ink">Drama</a></li>
+                <li><a href="#categories" class="transition hover:text-ink">Manga</a></li>
+                <li><a href="#categories" class="transition hover:text-ink">Light Novel</a></li>
+            </ul>
+
+            <!-- Mobile Menu Button -->
+            <button
+                id="mobile-menu-btn"
+                type="button"
+                aria-expanded="false"
+                aria-controls="mobile-menu"
+                aria-label="Buka menu navigasi"
+                class="inline-flex items-center justify-center p-1 text-ink lg:hidden"
+            >
+                <svg id="icon-open" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <svg id="icon-close" class="hidden h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <!-- Center: Bold Minimalist Brand Wordmark FLIPPLAY -->
+            <a href="./index.html" class="font-display text-2xl font-extrabold uppercase tracking-[0.14em] text-ink sm:text-[26px]">
+                FLIPPLAY
+            </a>
+
+            <!-- Right: Role-Aware GAZU Controls (Search, Vibe Grid, Collection, Creator Studio [Creator Only], Login/Logout) -->
+            <div class="flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.14em] text-ink sm:gap-4">
+                <button id="nav-search-toggle" type="button" class="inline-flex items-center gap-1.5 transition hover:opacity-65" aria-label="Cari judul">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <span class="hidden xl:inline">Search</span>
+                </button>
+
+                <a href="./vibe-grid.html" class="hidden items-center gap-1.5 transition hover:opacity-65 md:inline-flex">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    <span>Vibe Grid</span>
+                </a>
+
+                <a data-auth-user href="./collection.html" class="hidden inline-flex items-center gap-1.5 transition hover:opacity-65">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    <span class="hidden sm:inline">List (<span id="watchlist-count">0</span>)</span>
+                </a>
+
+                <!-- Hanya tampil untuk role CREATOR (RBAC Modul 6) -->
+                <a data-auth-creator href="./creator-studio.html" class="hidden bg-ink px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white transition hover:bg-neutral-800">
+                    Studio
+                </a>
+
+                <!-- Guest: Login & Register -->
+                <a data-auth-guest href="./login.html" class="inline-flex items-center gap-1.5 transition hover:opacity-65">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    <span>Login</span>
+                </a>
+                <a data-auth-guest href="./register.html" class="hidden border border-ink px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-ink transition hover:bg-ink hover:text-white sm:inline-block">
+                    Register
+                </a>
+
+                <!-- Logged-in: Nama & Logout -->
+                <button data-auth-user data-logout-btn type="button" class="hidden border border-ink px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-ink transition hover:bg-ink hover:text-white">
+                    Logout
+                </button>
+            </div>
+        </nav>
+
+        <!-- Expandable Quick Search Drawer -->
+        <div id="nav-search-bar" class="hidden border-t border-black/10 bg-ivory px-4 py-3">
+            <form id="nav-search-form" class="mx-auto flex max-w-2xl items-center gap-3" role="search">
+                <label for="nav-search-input" class="sr-only">Cari anime, drama, manga, atau light novel</label>
+                <input
+                    id="nav-search-input"
+                    type="search"
+                    placeholder="Cari judul di The Vibe Grid (misal: Cowboy, Action, Drama)..."
+                    class="w-full border-b border-ink/40 bg-transparent py-1.5 text-sm text-ink placeholder-neutral-500 outline-none focus:border-ink"
+                />
+                <button type="submit" class="bg-ink px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-neutral-800">
+                    Cari
+                </button>
+            </form>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden border-t border-black/10 bg-bone px-4 pb-5 pt-3 lg:hidden">
+            <ul class="flex flex-col gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-ink">
+                <li><a href="#categories" class="mobile-nav-link block py-1.5 hover:opacity-65">Anime</a></li>
+                <li><a href="#categories" class="mobile-nav-link block py-1.5 hover:opacity-65">Drama</a></li>
+                <li><a href="#categories" class="mobile-nav-link block py-1.5 hover:opacity-65">Manga</a></li>
+                <li><a href="#categories" class="mobile-nav-link block py-1.5 hover:opacity-65">Light Novel</a></li>
+                <li class="border-t border-black/10 pt-2"><a href="./vibe-grid.html" class="mobile-nav-link block py-1.5 font-bold hover:opacity-65">The Vibe Grid →</a></li>
+                <li><a href="#api-catalog" class="mobile-nav-link block py-1.5 hover:opacity-65">Catalog API (Database)</a></li>
+                <li data-auth-user class="hidden"><a href="./collection.html" class="mobile-nav-link block py-1.5 hover:opacity-65">My Collection</a></li>
+                <li data-auth-creator class="hidden"><a href="./creator-studio.html" class="mobile-nav-link block py-1.5 font-bold hover:opacity-65">Creator Studio →</a></li>
+                <li data-auth-guest><a href="./login.html" class="mobile-nav-link block py-1.5 hover:opacity-65">Login</a></li>
+                <li data-auth-guest><a href="./register.html" class="mobile-nav-link block py-1.5 hover:opacity-65">Register</a></li>
+                <li><a href="#contact" class="mobile-nav-link block py-1.5 hover:opacity-65">Contact</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT (SEMANTIK: main) ==================== -->
+    <main>
+        <!-- ==================== HERO SECTION (GAYA EDITORIAL MONOKROM GAZU — TIPOGRAFI BERSIH TANPA GAMBAR ORANG) ==================== -->
+        <section id="hero" class="relative overflow-hidden bg-bone">
+            <div class="relative mx-auto flex min-h-[480px] max-w-7xl flex-col justify-between px-4 pb-10 pt-10 sm:min-h-[560px] sm:px-6 lg:min-h-[620px] lg:px-8 lg:pb-14">
+                <!-- Top-Left Editorial Micro Tagline -->
+                <div class="relative z-20 flex items-start justify-between gap-6">
+                    <div class="max-w-[200px]">
+                        <p class="text-[10px] font-medium uppercase leading-[1.9] tracking-[0.22em] text-ink/85 sm:text-[11px]">
+                            STORIES<br />
+                            THAT MOVE<br />
+                            WITH YOU.
+                        </p>
+                        <span class="mt-3 block h-px w-12 bg-ink/70" aria-hidden="true"></span>
+                    </div>
+
+                    <p class="hidden text-right text-[10px] font-medium uppercase leading-[1.9] tracking-[0.22em] text-ink/65 sm:block">
+                        ANIME • DRAMA<br />
+                        MANGA • LIGHT NOVEL
+                    </p>
+                </div>
+
+                <!-- Centerpiece: Giant FLIPPLAY Architectural Wordmark -->
+                <div class="relative my-6 flex flex-1 flex-col items-center justify-center py-6">
+                    <h1 class="select-none text-center font-display text-[17.5vw] font-black uppercase leading-none tracking-[-0.02em] text-[#0c0c0c] sm:text-[15.5vw] xl:text-[196px]">
+                        FLIPPLAY
+                    </h1>
+                    <p class="mt-5 text-center text-[10px] font-semibold uppercase tracking-[0.34em] text-ink/60 sm:text-xs">
+                        Integrated Video Streaming &amp; Digital Reading Platform
+                    </p>
+                </div>
+
+                <!-- Bottom Row: Sharp Black CTA + Underlined Link (Left) & NEW SEASON 2026 (Right) -->
+                <div class="relative z-20 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+                    <div class="flex flex-wrap items-center gap-6">
+                        <a
+                            href="./vibe-grid.html"
+                            class="bg-ink px-8 py-3.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-neutral-800"
+                        >
+                            Watch Now
+                        </a>
+                        <a
+                            href="#categories"
+                            class="border-b border-ink pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink transition hover:opacity-65"
+                        >
+                            Explore New In
+                        </a>
+                    </div>
+
+                    <div class="text-left sm:text-right">
+                        <p class="text-[10px] font-medium uppercase leading-[1.85] tracking-[0.24em] text-ink/85">
+                            NEW<br />
+                            SEASON<br />
+                            2026
+                        </p>
+                        <span class="mt-2.5 block h-px w-14 bg-ink/70 sm:ml-auto" aria-hidden="true"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== CONTENT SECTION 1: DARK 4-CATEGORY BAND (ANIME, DRAMA, MANGA, LIGHT NOVEL) ==================== -->
+        <section id="categories" class="bg-ink text-white" aria-label="4 Kategori Utama FlipPlay">
+            <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+                <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+                    <!-- Kategori 1: ANIME -->
+                    <article class="group flex items-center gap-4">
+                        <a href="./vibe-grid.html?category=anime" class="h-28 w-20 shrink-0 overflow-hidden bg-neutral-800 sm:h-32 sm:w-24">
+                            <img src="./assets/scene-3.jpg" alt="Kategori Anime FlipPlay" loading="lazy" class="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0" />
+                        </a>
+                        <div>
+                            <h2 class="font-display text-sm font-bold uppercase tracking-[0.16em] text-white">ANIME</h2>
+                            <p class="mt-1.5 text-xs leading-relaxed text-neutral-400">
+                                Streaming anime musiman &amp; klasik kualitas HD.
+                            </p>
+                            <a href="./vibe-grid.html?category=anime" class="mt-3 inline-flex items-center gap-1.5 border-b border-white/75 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition hover:opacity-70">
+                                <span>Explore Anime</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- Kategori 2: DRAMA -->
+                    <article class="group flex items-center gap-4">
+                        <a href="./vibe-grid.html?category=drama" class="h-28 w-20 shrink-0 overflow-hidden bg-neutral-800 sm:h-32 sm:w-24">
+                            <img src="./assets/editorial-drama.jpg" alt="Kategori Drama FlipPlay" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                        </a>
+                        <div>
+                            <h2 class="font-display text-sm font-bold uppercase tracking-[0.16em] text-white">DRAMA</h2>
+                            <p class="mt-1.5 text-xs leading-relaxed text-neutral-400">
+                                Serial drama &amp; sinema pilihan untuk setiap suasana.
+                            </p>
+                            <a href="./vibe-grid.html?category=drama" class="mt-3 inline-flex items-center gap-1.5 border-b border-white/75 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition hover:opacity-70">
+                                <span>Explore Drama</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- Kategori 3: MANGA -->
+                    <article class="group flex items-center gap-4">
+                        <a href="./vibe-grid.html?category=manga" class="h-28 w-20 shrink-0 overflow-hidden bg-neutral-800 sm:h-32 sm:w-24">
+                            <img src="./assets/editorial-manga.jpg" alt="Kategori Manga FlipPlay" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                        </a>
+                        <div>
+                            <h2 class="font-display text-sm font-bold uppercase tracking-[0.16em] text-white">MANGA</h2>
+                            <p class="mt-1.5 text-xs leading-relaxed text-neutral-400">
+                                Digital reading manga dengan panel resolusi tajam.
+                            </p>
+                            <a href="./vibe-grid.html?category=manga" class="mt-3 inline-flex items-center gap-1.5 border-b border-white/75 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition hover:opacity-70">
+                                <span>Explore Manga</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- Kategori 4: LIGHT NOVEL -->
+                    <article class="group flex items-center gap-4">
+                        <a href="./vibe-grid.html?category=light-novel" class="h-28 w-20 shrink-0 overflow-hidden bg-neutral-800 sm:h-32 sm:w-24">
+                            <img src="./assets/scene-4.jpg" alt="Kategori Light Novel FlipPlay" loading="lazy" class="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0" />
+                        </a>
+                        <div>
+                            <h2 class="font-display text-sm font-bold uppercase tracking-[0.16em] text-white">LIGHT NOVEL</h2>
+                            <p class="mt-1.5 text-xs leading-relaxed text-neutral-400">
+                                Baca novel ringan resmi lengkap dengan ilustrasi.
+                            </p>
+                            <a href="./vibe-grid.html?category=light-novel" class="mt-3 inline-flex items-center gap-1.5 border-b border-white/75 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition hover:opacity-70">
+                                <span>Explore Novel</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== CONTENT SECTION 2: NEW SEASON / NEW VIBES BANNER (CONCRETE GRAY EDITORIAL TANPA ORANG) ==================== -->
+        <section id="vibe-banner" class="relative overflow-hidden bg-concrete">
+            <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
+                <!-- Left Editorial Copy -->
+                <div class="lg:col-span-5">
+                    <p class="text-[11px] font-medium uppercase tracking-[0.26em] text-ink/75">
+                        NEW SEASON • MODUL 2
+                    </p>
+                    <h2 class="mt-3 font-display text-5xl font-extrabold uppercase leading-[0.95] tracking-tight text-ink sm:text-6xl">
+                        NEW<br />VIBES
+                    </h2>
+                    <p class="mt-4 max-w-sm text-sm leading-relaxed text-ink/85">
+                        Jelajahi <strong>The Vibe Grid</strong> — cari judul secara real-time dan saring katalog dengan <em>Aura-Based Discovery</em> (High Energy, Melancholy, Binge Mode, Cozy &amp; Fantasy).
+                    </p>
+                    <div class="mt-7">
+                        <a
+                            href="./vibe-grid.html"
+                            class="inline-block bg-ink px-7 py-3.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-neutral-800"
+                        >
+                            Explore The Vibe Grid
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Editorial Aura Directory (Minimalis Monokrom Tanpa Potret Orang) -->
+                <div class="lg:col-span-7">
+                    <div class="divide-y divide-ink/15 border-y border-ink/20">
+                        <a href="./vibe-grid.html?aura=high-energy" class="group flex items-center justify-between py-5 transition hover:px-2">
+                            <div class="flex items-baseline gap-5">
+                                <span class="font-display text-xs font-bold tracking-[0.2em] text-ink/50">01</span>
+                                <div>
+                                    <h3 class="font-display text-lg font-extrabold uppercase tracking-[0.12em] text-ink sm:text-xl">High Energy</h3>
+                                    <p class="mt-0.5 text-xs text-ink/70">Action, Adventure, Sci-Fi &amp; adrenalin tinggi</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-semibold uppercase tracking-[0.18em] text-ink transition group-hover:translate-x-1">&rarr;</span>
+                        </a>
+
+                        <a href="./vibe-grid.html?aura=melancholy" class="group flex items-center justify-between py-5 transition hover:px-2">
+                            <div class="flex items-baseline gap-5">
+                                <span class="font-display text-xs font-bold tracking-[0.2em] text-ink/50">02</span>
+                                <div>
+                                    <h3 class="font-display text-lg font-extrabold uppercase tracking-[0.12em] text-ink sm:text-xl">Melancholy</h3>
+                                    <p class="mt-0.5 text-xs text-ink/70">Drama emosional, Mystery, Psychological &amp; Romance</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-semibold uppercase tracking-[0.18em] text-ink transition group-hover:translate-x-1">&rarr;</span>
+                        </a>
+
+                        <a href="./vibe-grid.html?aura=binge-mode" class="group flex items-center justify-between py-5 transition hover:px-2">
+                            <div class="flex items-baseline gap-5">
+                                <span class="font-display text-xs font-bold tracking-[0.2em] text-ink/50">03</span>
+                                <div>
+                                    <h3 class="font-display text-lg font-extrabold uppercase tracking-[0.12em] text-ink sm:text-xl">Binge Mode</h3>
+                                    <p class="mt-0.5 text-xs text-ink/70">Serial panjang &amp; rating tertinggi untuk maraton</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-semibold uppercase tracking-[0.18em] text-ink transition group-hover:translate-x-1">&rarr;</span>
+                        </a>
+
+                        <a href="./vibe-grid.html?aura=cozy-chill" class="group flex items-center justify-between py-5 transition hover:px-2">
+                            <div class="flex items-baseline gap-5">
+                                <span class="font-display text-xs font-bold tracking-[0.2em] text-ink/50">04</span>
+                                <div>
+                                    <h3 class="font-display text-lg font-extrabold uppercase tracking-[0.12em] text-ink sm:text-xl">Cozy &amp; Fantasy</h3>
+                                    <p class="mt-0.5 text-xs text-ink/70">Slice of Life, Comedy &amp; dunia fantasi yang hangat</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-semibold uppercase tracking-[0.18em] text-ink transition group-hover:translate-x-1">&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4-COLUMN VALUE PROPS STRIP (IDENTIK GAZU ICON BAR) ==================== -->
+        <section class="border-b border-black/8 bg-bone" aria-label="Keunggulan FlipPlay">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
+                    <article class="flex items-center gap-3.5">
+                        <svg class="h-8 w-8 shrink-0 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <div>
+                            <h3 class="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Streaming Video</h3>
+                            <p class="mt-0.5 text-xs text-neutral-600">Anime &amp; drama kualitas HD</p>
+                        </div>
+                    </article>
+
+                    <article class="flex items-center gap-3.5">
+                        <svg class="h-8 w-8 shrink-0 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                        <div>
+                            <h3 class="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Digital Reading</h3>
+                            <p class="mt-0.5 text-xs text-neutral-600">Manga &amp; light novel terpadu</p>
+                        </div>
+                    </article>
+
+                    <article class="flex items-center gap-3.5">
+                        <svg class="h-8 w-8 shrink-0 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <div>
+                            <h3 class="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Unified Search</h3>
+                            <p class="mt-0.5 text-xs text-neutral-600">Pencarian instan real-time</p>
+                        </div>
+                    </article>
+
+                    <article class="flex items-center gap-3.5">
+                        <svg class="h-8 w-8 shrink-0 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                        <div>
+                            <h3 class="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Aura Discovery</h3>
+                            <p class="mt-0.5 text-xs text-neutral-600">High Energy hingga Binge Mode</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== CONTENT SECTION 3: BEST OF FLIPPLAY (IDENTIK GAZU 4-COLUMN CARD GRID) ==================== -->
+        <section id="best-of" class="bg-ivory py-16 sm:py-20">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display text-lg font-extrabold uppercase tracking-[0.14em] text-ink sm:text-xl">
+                        BEST OF FLIPPLAY
+                    </h2>
+                    <a href="./vibe-grid.html" class="border-b border-ink pb-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink transition hover:opacity-65">
+                        View All
+                    </a>
+                </div>
+
+                <!-- 4 Editorial Cards (Mewakili 4 Kategori Modul 1: Anime, Drama, Manga, Light Novel) -->
+                <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    <!-- Card 1: Anime -->
+                    <article class="group">
+                        <div class="relative aspect-[3/4] overflow-hidden bg-[#dfddd8]">
+                            <img src="./assets/scene-3.jpg" alt="Anime Unggulan: Citadel of Mist" loading="lazy" class="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0" />
+                            <button
+                                type="button"
+                                data-wish-id="anime-1"
+                                aria-pressed="false"
+                                aria-label="Simpan Citadel of Mist ke watchlist"
+                                class="wish-btn absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink shadow-sm transition hover:scale-105 hover:bg-white"
+                            >
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                            <span class="absolute bottom-3 left-3 bg-ink px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-white">Anime</span>
+                        </div>
+                        <div class="mt-3 flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-semibold text-ink">Citadel of Mist</h3>
+                                <p class="mt-0.5 text-xs text-neutral-500">High Energy • 24 Episodes</p>
+                            </div>
+                            <span class="text-xs font-bold text-ink">★ 8.9</span>
+                        </div>
+                    </article>
+
+                    <!-- Card 2: Drama -->
+                    <article class="group">
+                        <div class="relative aspect-[3/4] overflow-hidden bg-[#dfddd8]">
+                            <img src="./assets/editorial-drama.jpg" alt="Drama Unggulan: The Last Matinee" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                            <button
+                                type="button"
+                                data-wish-id="drama-1"
+                                aria-pressed="false"
+                                aria-label="Simpan The Last Matinee ke watchlist"
+                                class="wish-btn absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink shadow-sm transition hover:scale-105 hover:bg-white"
+                            >
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                            <span class="absolute bottom-3 left-3 bg-ink px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-white">Drama</span>
+                        </div>
+                        <div class="mt-3 flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-semibold text-ink">The Last Matinee</h3>
+                                <p class="mt-0.5 text-xs text-neutral-500">Melancholy • 16 Episodes</p>
+                            </div>
+                            <span class="text-xs font-bold text-ink">★ 8.7</span>
+                        </div>
+                    </article>
+
+                    <!-- Card 3: Manga -->
+                    <article class="group">
+                        <div class="relative aspect-[3/4] overflow-hidden bg-[#dfddd8]">
+                            <img src="./assets/editorial-manga.jpg" alt="Manga Unggulan: Ink & Panel Monograph" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                            <button
+                                type="button"
+                                data-wish-id="manga-1"
+                                aria-pressed="false"
+                                aria-label="Simpan Ink & Panel Monograph ke watchlist"
+                                class="wish-btn absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink shadow-sm transition hover:scale-105 hover:bg-white"
+                            >
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                            <span class="absolute bottom-3 left-3 bg-ink px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-white">Manga</span>
+                        </div>
+                        <div class="mt-3 flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-semibold text-ink">Ink &amp; Panel Monograph</h3>
+                                <p class="mt-0.5 text-xs text-neutral-500">Binge Mode • 112 Chapters</p>
+                            </div>
+                            <span class="text-xs font-bold text-ink">★ 9.1</span>
+                        </div>
+                    </article>
+
+                    <!-- Card 4: Light Novel -->
+                    <article class="group">
+                        <div class="relative aspect-[3/4] overflow-hidden bg-[#dfddd8]">
+                            <img src="./assets/scene-4.jpg" alt="Light Novel Unggulan: The Candlelit Archive" loading="lazy" class="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0" />
+                            <button
+                                type="button"
+                                data-wish-id="novel-1"
+                                aria-pressed="false"
+                                aria-label="Simpan The Candlelit Archive ke watchlist"
+                                class="wish-btn absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink shadow-sm transition hover:scale-105 hover:bg-white"
+                            >
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                            <span class="absolute bottom-3 left-3 bg-ink px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-white">Light Novel</span>
+                        </div>
+                        <div class="mt-3 flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-semibold text-ink">The Candlelit Archive</h3>
+                                <p class="mt-0.5 text-xs text-neutral-500">Cozy &amp; Fantasy • 8 Volumes</p>
+                            </div>
+                            <span class="text-xs font-bold text-ink">★ 9.0</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== CONTENT SECTION 4: LIVE FLIPPLAY CATALOG FROM LARAVEL API (MODUL 4, 5 & 6) ==================== -->
+        <section id="api-catalog" class="border-t border-black/10 bg-ivory py-16 sm:py-20" aria-labelledby="api-catalog-heading">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col justify-between gap-6 border-b border-black/10 pb-6 lg:flex-row lg:items-end">
+                    <div>
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.24em] text-neutral-500">
+                            MODUL 4, 5 &amp; 6 • LIVE LARAVEL REST API
+                        </p>
+                        <h2 id="api-catalog-heading" class="mt-2 font-display text-2xl font-extrabold uppercase tracking-tight text-ink sm:text-3xl">
+                            FLIPPLAY DATABASE CATALOG
+                        </h2>
+                        <p class="mt-2 max-w-2xl text-xs leading-relaxed text-neutral-600 sm:text-sm">
+                            Konten Movie &amp; Music asli dari database Laravel (<code>GET /api/media</code>). Konten dan thumbnail baru yang diunggah melalui <strong>Creator Studio</strong> langsung tampil di sini, dan pengguna dapat menyimpannya ke <strong>My Collection</strong>.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <label for="api-catalog-search" class="sr-only">Cari judul di katalog Laravel</label>
+                        <input
+                            id="api-catalog-search"
+                            type="search"
+                            placeholder="Cari judul di database..."
+                            class="border border-black/25 bg-white px-3.5 py-2 text-xs text-ink placeholder-neutral-400 outline-none focus:border-ink"
+                        />
+                        <label for="api-catalog-type" class="sr-only">Filter jenis media</label>
+                        <select id="api-catalog-type" class="border border-black/25 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink outline-none focus:border-ink">
+                            <option value="">Semua (Movie &amp; Music)</option>
+                            <option value="movie">Movie</option>
+                            <option value="music">Music</option>
+                        </select>
+                        <button id="api-catalog-refresh" type="button" class="border border-ink bg-white px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink transition hover:bg-ink hover:text-white">
+                            Refresh
+                        </button>
+                        <a data-auth-creator href="./creator-studio.html" class="hidden bg-ink px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-neutral-800">
+                            + Kelola di Studio
+                        </a>
+                    </div>
+                </div>
+
+                <div id="api-catalog-toast" class="mt-6 hidden" role="status"></div>
+
+                <!-- Loading State -->
+                <div id="api-catalog-loading" class="mt-8" role="status" aria-live="polite">
+                    <div class="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-ink">
+                        <span class="h-4 w-4 animate-spin rounded-full border-2 border-ink border-t-transparent"></span>
+                        <span>Memuat katalog dari Backend API Laravel...</span>
+                    </div>
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                        <div class="aspect-[3/4] animate-pulse bg-[#e2e0da]"></div>
+                        <div class="aspect-[3/4] animate-pulse bg-[#e2e0da]"></div>
+                        <div class="aspect-[3/4] animate-pulse bg-[#e2e0da]"></div>
+                        <div class="aspect-[3/4] animate-pulse bg-[#e2e0da]"></div>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div id="api-catalog-error" class="mt-8 hidden border border-red-300 bg-red-50/70 p-8 text-center" role="alert">
+                    <h3 class="font-display text-sm font-bold uppercase tracking-[0.18em] text-red-800">Backend Laravel Belum Terhubung</h3>
+                    <p id="api-catalog-error-message" class="mx-auto mt-2 max-w-xl text-xs text-red-700"></p>
+                    <p class="mt-2 text-[11px] text-neutral-600">Jalankan <code>php artisan serve</code> di terminal proyek lalu klik tombol di bawah.</p>
+                    <button id="api-catalog-retry" type="button" class="mt-4 bg-ink px-6 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-neutral-800">
+                        Coba Muat Ulang
+                    </button>
+                </div>
+
+                <!-- Empty State -->
+                <div id="api-catalog-empty" class="mt-8 hidden border border-black/15 bg-bone p-10 text-center">
+                    <p class="font-display text-sm font-bold uppercase tracking-[0.16em] text-ink">Tidak Ada Konten Ditemukan</p>
+                    <p class="mt-1 text-xs text-neutral-600">Ubah kata kunci pencarian atau tambahkan konten baru lewat Creator Studio.</p>
+                </div>
+
+                <!-- Live Grid -->
+                <div id="api-catalog-grid" class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"></div>
+            </div>
+        </section>
+
+        <!-- Modal Detail Media dari Backend API (GET /api/media/{id}) -->
+        <div id="api-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Detail Media Database">
+            <div class="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto border border-black/20 bg-ivory p-6 shadow-2xl sm:p-8">
+                <button id="api-detail-close" type="button" aria-label="Tutup detail" class="absolute right-4 top-4 border border-ink px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink transition hover:bg-ink hover:text-white">
+                    Close ✕
+                </button>
+                <div id="api-detail-content" class="mt-2"></div>
+            </div>
+        </div>
+
+        <!-- ==================== CONTACT FORM SECTION (WAJIB MODUL 1 — GAYA EDITORIAL MINIMALIS) ==================== -->
+        <section id="contact" class="border-t border-black/10 bg-bone py-16 sm:py-20">
+            <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+                <!-- Left Editorial Info -->
+                <div class="lg:col-span-5">
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.24em] text-neutral-600">Contact Us</p>
+                    <h2 class="mt-2 font-display text-3xl font-extrabold uppercase tracking-tight text-ink sm:text-4xl">
+                        Request Judul &amp; Masukan
+                    </h2>
+                    <p class="mt-4 text-sm leading-relaxed text-neutral-700">
+                        Ingin mengusulkan judul Anime, Drama, Manga, atau Light Novel baru ke katalog FlipPlay? Kirimkan pesan Anda melalui formulir ini.
+                    </p>
+                    <dl class="mt-8 space-y-3 border-t border-black/10 pt-6 text-xs text-neutral-700">
+                        <div>
+                            <dt class="font-semibold uppercase tracking-[0.18em] text-ink">Email</dt>
+                            <dd class="mt-0.5">editorial@flipplay.id</dd>
+                        </div>
+                        <div>
+                            <dt class="font-semibold uppercase tracking-[0.18em] text-ink">Studio</dt>
+                            <dd class="mt-0.5">Laboratorium Informatika, Malang</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Right Clean Contact Form -->
+                <div class="lg:col-span-7">
+                    <form id="contact-form" novalidate class="space-y-5 border border-black/12 bg-ivory p-6 sm:p-8">
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            <div>
+                                <label for="contact-name" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Nama Lengkap</label>
+                                <input
+                                    id="contact-name"
+                                    name="name"
+                                    type="text"
+                                    placeholder="Iqodhul Himam"
+                                    required
+                                    class="mt-2 w-full border border-black/20 bg-white px-3.5 py-2.5 text-sm text-ink placeholder-neutral-400 outline-none transition focus:border-ink"
+                                />
+                                <p id="error-contact-name" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                            </div>
+
+                            <div>
+                                <label for="contact-email" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Email</label>
+                                <input
+                                    id="contact-email"
+                                    name="email"
+                                    type="email"
+                                    placeholder="nama@email.com"
+                                    required
+                                    class="mt-2 w-full border border-black/20 bg-white px-3.5 py-2.5 text-sm text-ink placeholder-neutral-400 outline-none transition focus:border-ink"
+                                />
+                                <p id="error-contact-email" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="contact-category" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Kategori Media</label>
+                            <select
+                                id="contact-category"
+                                name="category"
+                                class="mt-2 w-full border border-black/20 bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-ink"
+                            >
+                                <option value="anime">Anime (Streaming Video)</option>
+                                <option value="drama">Drama (Streaming Video)</option>
+                                <option value="manga">Manga (Digital Reading)</option>
+                                <option value="light-novel">Light Novel (Digital Reading)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="contact-message" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Pesan / Rekomendasi Judul</label>
+                            <textarea
+                                id="contact-message"
+                                name="message"
+                                rows="4"
+                                placeholder="Tuliskan pesan atau judul yang ingin Anda tonton/baca di FlipPlay..."
+                                required
+                                class="mt-2 w-full border border-black/20 bg-white px-3.5 py-2.5 text-sm text-ink placeholder-neutral-400 outline-none transition focus:border-ink"
+                            ></textarea>
+                            <p id="error-contact-message" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                        </div>
+
+                        <div id="contact-status" class="hidden border px-4 py-3 text-xs font-medium" role="status"></div>
+
+                        <button
+                            type="submit"
+                            class="w-full bg-ink px-8 py-3.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-white transition hover:bg-neutral-800 sm:w-auto"
+                        >
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER (SEMANTIK: footer) ==================== -->
+    <footer class="bg-ink text-white">
+        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 gap-8 border-b border-white/10 pb-10 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                    <a href="./index.html" class="font-display text-xl font-extrabold uppercase tracking-[0.16em] text-white">FLIPPLAY</a>
+                    <p class="mt-3 text-xs leading-relaxed text-neutral-400">
+                        Platform hiburan digital generasi baru yang menyatukan streaming video dan digital reading dalam satu aplikasi web.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="text-[10px] font-semibold uppercase tracking-[0.2em] text-white">Categories</h3>
+                    <ul class="mt-3 space-y-2 text-xs text-neutral-400">
+                        <li><a href="./vibe-grid.html?category=anime" class="hover:text-white">Anime</a></li>
+                        <li><a href="./vibe-grid.html?category=drama" class="hover:text-white">Drama</a></li>
+                        <li><a href="./vibe-grid.html?category=manga" class="hover:text-white">Manga</a></li>
+                        <li><a href="./vibe-grid.html?category=light-novel" class="hover:text-white">Light Novel</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-[10px] font-semibold uppercase tracking-[0.2em] text-white">The Vibe Grid</h3>
+                    <ul class="mt-3 space-y-2 text-xs text-neutral-400">
+                        <li><a href="./vibe-grid.html" class="hover:text-white">Unified Search</a></li>
+                        <li><a href="./vibe-grid.html?aura=high-energy" class="hover:text-white">High Energy Aura</a></li>
+                        <li><a href="./vibe-grid.html?aura=melancholy" class="hover:text-white">Melancholy Aura</a></li>
+                        <li><a href="./vibe-grid.html?aura=binge-mode" class="hover:text-white">Binge Mode Aura</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-[10px] font-semibold uppercase tracking-[0.2em] text-white">Account &amp; Studio</h3>
+                    <ul class="mt-3 space-y-2 text-xs text-neutral-400">
+                        <li><a href="#api-catalog" class="hover:text-white">Catalog API (Database)</a></li>
+                        <li><a href="./login.html" class="hover:text-white">Login (JWT)</a></li>
+                        <li><a href="./register.html" class="hover:text-white">Register</a></li>
+                        <li><a href="./collection.html" class="hover:text-white">My Collection</a></li>
+                        <li data-auth-creator class="hidden"><a href="./creator-studio.html" class="font-semibold text-white hover:opacity-80">Creator Studio</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-8 flex flex-col items-center justify-between gap-3 text-[10px] uppercase tracking-[0.18em] text-neutral-500 sm:flex-row">
+                <p>&copy; 2026 FLIPPLAY. All rights reserved.</p>
+                <p>Full-Stack FlipPlay — Modul 1 s/d Modul 6 Pemrograman Web</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./js/config.js" defer></script>
+    <script src="./js/api.js" defer></script>
+    <script src="./js/landing.js" defer></script>
+    <script src="./js/catalog-api.js" defer></script>
+</body>
+</html>

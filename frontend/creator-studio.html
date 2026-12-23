@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Creator Studio FlipPlay — Kelola CRUD konten Movie & Music serta upload thumbnail gambar khusus pengguna ber-role creator." />
+    <title>CREATOR STUDIO — FLIPPLAY</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+            --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+            --color-bone: #e8e6e1;
+            --color-concrete: #c9c8c4;
+            --color-ivory: #f8f7f4;
+            --color-ink: #111111;
+        }
+    </style>
+    <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="flex min-h-screen flex-col bg-ivory font-sans text-ink antialiased selection:bg-ink selection:text-white">
+    <!-- Top Micro Utility Bar -->
+    <div class="bg-[#0b0b0b] text-white">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 text-[9px] font-medium uppercase tracking-[0.18em] sm:px-6 lg:px-8">
+            <p class="truncate">Creator Studio • RBAC Role: Creator Only • CRUD &amp; FormData Upload</p>
+            <div class="hidden items-center gap-4 text-white/80 sm:flex">
+                <a href="./index.html#api-catalog" class="transition hover:text-white">Lihat Katalog Utama</a>
+                <span aria-hidden="true">|</span>
+                <a href="./collection.html" class="transition hover:text-white">My Collection</a>
+                <span aria-hidden="true">|</span>
+                <a href="./vibe-grid.html" class="transition hover:text-white">The Vibe Grid</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Navbar GAZU -->
+    <header class="sticky top-0 z-40 border-b border-black/8 bg-bone/95 backdrop-blur-md">
+        <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8" aria-label="Navigasi Creator Studio">
+            <ul class="hidden items-center gap-6 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/75 lg:flex">
+                <li><a href="./index.html" class="transition hover:text-ink">Home</a></li>
+                <li><a href="./index.html#api-catalog" class="transition hover:text-ink">Catalog API</a></li>
+                <li><a href="./vibe-grid.html" class="transition hover:text-ink">Vibe Grid</a></li>
+                <li><a href="./collection.html" class="transition hover:text-ink">Collection</a></li>
+            </ul>
+
+            <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Buka menu" class="p-1 text-ink lg:hidden">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+
+            <a href="./index.html" class="font-display text-2xl font-extrabold uppercase tracking-[0.14em] text-ink sm:text-[26px]">
+                FLIPPLAY
+            </a>
+
+            <div class="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink sm:gap-4">
+                <span class="hidden border border-ink bg-ink px-2.5 py-1 text-[9px] text-white sm:inline-block" data-user-role>CREATOR</span>
+                <span class="hidden max-w-[130px] truncate text-ink/80 md:inline" data-user-name></span>
+                <button type="button" data-logout-btn class="border border-ink px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink transition hover:bg-ink hover:text-white">
+                    Logout
+                </button>
+            </div>
+        </nav>
+
+        <div id="mobile-menu" class="hidden border-t border-black/10 bg-bone px-4 pb-4 pt-3 lg:hidden">
+            <ul class="flex flex-col gap-2 text-xs font-semibold uppercase tracking-[0.18em]">
+                <li><a href="./index.html" class="block py-1.5">Home</a></li>
+                <li><a href="./index.html#api-catalog" class="block py-1.5">Catalog API</a></li>
+                <li><a href="./vibe-grid.html" class="block py-1.5">The Vibe Grid</a></li>
+                <li><a href="./collection.html" class="block py-1.5">My Collection</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="flex-1">
+        <!-- Editorial Header Banner -->
+        <section class="border-b border-black/10 bg-bone">
+            <div class="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 py-10 sm:px-6 lg:flex-row lg:items-end lg:px-8">
+                <div>
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.24em] text-neutral-600">MODUL 4, 5 &amp; 6 • PROTECTED RBAC STUDIO</p>
+                    <h1 class="mt-2 font-display text-4xl font-black uppercase leading-none tracking-tight text-ink sm:text-5xl">
+                        CREATOR STUDIO
+                    </h1>
+                    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-700">
+                        Kelola konten katalog FlipPlay (<strong>Movie &amp; Music</strong>) langsung ke database Laravel: tambah konten baru, ubah metadata, hapus konten, serta unggah gambar thumbnail melalui <code>FormData</code>.
+                    </p>
+                </div>
+
+                <dl class="grid grid-cols-3 gap-6 border-t border-black/10 pt-4 lg:border-t-0 lg:pt-0 lg:text-right">
+                    <div>
+                        <dt class="text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Total Konten</dt>
+                        <dd id="stat-total" class="mt-1 font-display text-lg font-extrabold text-ink">0</dd>
+                    </div>
+                    <div>
+                        <dt class="text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Movies</dt>
+                        <dd id="stat-movies" class="mt-1 font-display text-lg font-extrabold text-ink">0</dd>
+                    </div>
+                    <div>
+                        <dt class="text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Music</dt>
+                        <dd id="stat-music" class="mt-1 font-display text-lg font-extrabold text-ink">0</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        <!-- Global Feedback Banner -->
+        <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+            <div id="studio-toast" class="hidden border px-4 py-3 text-xs font-medium" role="status"></div>
+        </div>
+
+        <!-- Main Workspace Grid: Left Create/Edit Form + Right Live Catalog Table/Cards -->
+        <section class="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <!-- LEFT: FORM TAMBAH / UBAH KONTEN (CRUD + FORMDATA UPLOAD) -->
+            <div class="lg:col-span-5">
+                <div class="border border-black/15 bg-bone p-6 sm:p-7">
+                    <div class="flex items-center justify-between border-b border-black/10 pb-4">
+                        <div>
+                            <p id="form-eyebrow" class="text-[9px] font-semibold uppercase tracking-[0.22em] text-neutral-600">Create New Media</p>
+                            <h2 id="form-heading" class="mt-1 font-display text-xl font-extrabold uppercase tracking-tight text-ink">Tambah Konten Baru</h2>
+                        </div>
+                        <button
+                            id="cancel-edit-btn"
+                            type="button"
+                            class="hidden border border-ink px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-ink transition hover:bg-ink hover:text-white"
+                        >
+                            Batal Edit ✕
+                        </button>
+                    </div>
+
+                    <form id="media-form" novalidate class="mt-5 space-y-4">
+                        <input id="media-id" type="hidden" value="" />
+
+                        <div>
+                            <label for="media-title" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Judul Media *</label>
+                            <input
+                                id="media-title"
+                                name="title"
+                                type="text"
+                                placeholder="Contoh: Dune Part Two / Bohemian Rhapsody"
+                                class="mt-1.5 w-full border border-black/25 bg-white px-3.5 py-2.5 text-sm text-ink placeholder-neutral-400 outline-none focus:border-ink"
+                            />
+                            <p data-error-for="title" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="media-type" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Jenis Media *</label>
+                                <select
+                                    id="media-type"
+                                    name="type"
+                                    class="mt-1.5 w-full border border-black/25 bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-ink"
+                                >
+                                    <option value="movie">Movie (Film / Anime)</option>
+                                    <option value="music">Music (Soundtrack / Lagu)</option>
+                                </select>
+                                <p data-error-for="type" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                            </div>
+
+                            <div>
+                                <label for="media-genre" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Genre *</label>
+                                <input
+                                    id="media-genre"
+                                    name="genre"
+                                    type="text"
+                                    placeholder="Sci-Fi / Animation / Rock"
+                                    class="mt-1.5 w-full border border-black/25 bg-white px-3.5 py-2.5 text-sm text-ink placeholder-neutral-400 outline-none focus:border-ink"
+                                />
+                                <p data-error-for="genre" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="media-duration" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Durasi (Menit) *</label>
+                                <input
+                                    id="media-duration"
+                                    name="duration_minutes"
+                                    type="number"
+                                    min="1"
+                                    placeholder="120"
+                                    class="mt-1.5 w-full border border-black/25 bg-white px-3.5 py-2.5 text-sm text-ink placeholder-neutral-400 outline-none focus:border-ink"
+                                />
+                                <p data-error-for="duration_minutes" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                            </div>
+
+                            <div>
+                                <label for="media-year" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Tahun Rilis *</label>
+                                <input
+                                    id="media-year"
+                                    name="release_year"
+                                    type="number"
+                                    min="1880"
+                                    max="2031"
+                                    placeholder="2024"
+                                    class="mt-1.5 w-full border border-black/25 bg-white px-3.5 py-2.5 text-sm text-ink placeholder-neutral-400 outline-none focus:border-ink"
+                                />
+                                <p data-error-for="release_year" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                            </div>
+                        </div>
+
+                        <!-- Field Khusus Movie (OOP Subclass Modul 3 -> Laravel Modul 4 & 5) -->
+                        <div id="movie-fields" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="media-director" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Sutradara (Movie) *</label>
+                                <input
+                                    id="media-director"
+                                    name="director"
+                                    type="text"
+                                    placeholder="Christopher Nolan"
+                                    class="mt-1.5 w-full border border-black/25 bg-white px-3.5 py-2.5 text-sm text-ink placeholder-neutral-400 outline-none focus:border-ink"
+                                />
+                                <p data-error-for="director" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                            </div>
+
+                            <div>
+                                <label for="media-age-rating" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Rating Usia</label>
+                                <input
+                                    id="media-age-rating"
+                                    name="age_rating"
+                                    type="text"
+                                    placeholder="PG-13 / SU / R"
+                                    class="mt-1.5 w-full border border-black/25 bg-white px-3.5 py-2.5 text-sm text-ink placeholder-neutral-400 outline-none focus:border-ink"
+                                />
+                                <p data-error-for="age_rating" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                            </div>
+                        </div>
+
+                        <!-- Field Khusus Music (OOP Subclass Modul 3 -> Laravel Modul 4 & 5) -->
+                        <div id="music-fields" class="hidden grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="media-artist" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Nama Artis (Music) *</label>
+                                <input
+                                    id="media-artist"
+                                    name="artist"
+                                    type="text"
+                                    placeholder="Coldplay"
+                                    class="mt-1.5 w-full border border-black/25 bg-white px-3.5 py-2.5 text-sm text-ink placeholder-neutral-400 outline-none focus:border-ink"
+                                />
+                                <p data-error-for="artist" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                            </div>
+
+                            <div>
+                                <label for="media-album" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Album</label>
+                                <input
+                                    id="media-album"
+                                    name="album"
+                                    type="text"
+                                    placeholder="A Head Full of Dreams"
+                                    class="mt-1.5 w-full border border-black/25 bg-white px-3.5 py-2.5 text-sm text-ink placeholder-neutral-400 outline-none focus:border-ink"
+                                />
+                                <p data-error-for="album" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                            </div>
+                        </div>
+
+                        <!-- Upload Thumbnail Opsional via FormData -->
+                        <div>
+                            <label for="media-thumbnail" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">
+                                Thumbnail Cover (Opsional — JPG/PNG/WEBP, maks 2 MB)
+                            </label>
+                            <input
+                                id="media-thumbnail"
+                                name="thumbnail"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                class="mt-1.5 w-full border border-black/25 bg-white px-3 py-2 text-xs text-ink file:mr-3 file:border-0 file:bg-ink file:px-3 file:py-1.5 file:text-[10px] file:font-semibold file:uppercase file:tracking-[0.16em] file:text-white"
+                            />
+                            <p data-error-for="thumbnail" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                        </div>
+
+                        <div id="form-alert" class="hidden border px-4 py-3 text-xs font-medium" role="alert"></div>
+
+                        <button
+                            id="media-submit-btn"
+                            type="submit"
+                            class="w-full bg-ink px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-white transition hover:bg-neutral-800"
+                        >
+                            Simpan Konten ke API
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- RIGHT: DAFTAR KONTEN CREATOR STUDIO + FILTER + UPLOAD THUMBNAIL + EDIT/HAPUS -->
+            <div class="lg:col-span-7">
+                <div class="flex flex-col gap-3 border-b border-black/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.22em] text-neutral-500">Database Catalog</p>
+                        <h2 class="mt-0.5 font-display text-xl font-extrabold uppercase tracking-tight text-ink">Daftar Konten Studio</h2>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input
+                            id="studio-search"
+                            type="search"
+                            placeholder="Cari judul konten..."
+                            class="border border-black/25 bg-white px-3 py-2 text-xs text-ink placeholder-neutral-400 outline-none focus:border-ink"
+                        />
+                        <select id="studio-type-filter" class="border border-black/25 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink outline-none focus:border-ink">
+                            <option value="">Semua Jenis</option>
+                            <option value="movie">Movie</option>
+                            <option value="music">Music</option>
+                        </select>
+                        <button id="refresh-studio-btn" type="button" class="border border-ink bg-white px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink transition hover:bg-ink hover:text-white">
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="studio-loading" class="py-12" role="status" aria-live="polite">
+                    <div class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-ink">
+                        <span class="h-4 w-4 animate-spin rounded-full border-2 border-ink border-t-transparent"></span>
+                        <span>Memuat daftar konten Creator Studio...</span>
+                    </div>
+                    <div class="mt-6 space-y-4">
+                        <div class="h-28 animate-pulse bg-[#e2e0da]"></div>
+                        <div class="h-28 animate-pulse bg-[#e2e0da]"></div>
+                        <div class="h-28 animate-pulse bg-[#e2e0da]"></div>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div id="studio-error" class="mt-6 hidden border border-red-300 bg-red-50 p-8 text-center" role="alert">
+                    <h3 class="font-display text-sm font-bold uppercase tracking-[0.18em] text-red-800">Gagal Memuat Creator Studio</h3>
+                    <p id="studio-error-message" class="mt-2 text-xs text-red-700"></p>
+                    <button id="studio-retry-btn" type="button" class="mt-4 bg-ink px-6 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white">
+                        Coba Lagi
+                    </button>
+                </div>
+
+                <!-- Empty State -->
+                <div id="studio-empty" class="mt-6 hidden border border-black/15 bg-bone p-10 text-center">
+                    <p class="font-display text-sm font-bold uppercase tracking-[0.16em] text-ink">Belum Ada Konten</p>
+                    <p class="mt-1 text-xs text-neutral-600">Gunakan form di sebelah kiri untuk menambahkan konten baru.</p>
+                </div>
+
+                <!-- Media Cards List -->
+                <div id="studio-list" class="mt-6 space-y-4"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL KHUSUS UPLOAD THUMBNAIL (POST /api/creator-studio/media/{id}/thumbnail VIA FORMDATA) -->
+    <div id="upload-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Upload Thumbnail Konten">
+        <div class="relative w-full max-w-lg border border-black/20 bg-ivory p-6 shadow-2xl sm:p-8">
+            <button id="close-upload-modal" type="button" class="absolute right-4 top-4 border border-ink px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink transition hover:bg-ink hover:text-white">
+                Close ✕
+            </button>
+
+            <p class="text-[10px] font-semibold uppercase tracking-[0.22em] text-neutral-500">FormData File Upload</p>
+            <h2 class="mt-1 font-display text-xl font-extrabold uppercase tracking-tight text-ink">Upload Thumbnail Konten</h2>
+            <p id="upload-target-title" class="mt-1 text-xs text-neutral-600"></p>
+
+            <form id="upload-thumbnail-form" novalidate class="mt-5 space-y-4">
+                <input id="upload-media-id" type="hidden" value="" />
+
+                <div id="upload-preview-wrap" class="hidden border border-black/15 bg-bone p-3">
+                    <p class="mb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-600">Preview Gambar</p>
+                    <img id="upload-preview-img" src="" alt="Preview Thumbnail" class="max-h-52 w-full object-contain bg-white" />
+                </div>
+
+                <div>
+                    <label for="upload-file-input" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Pilih Gambar (JPG, JPEG, PNG, WEBP • Maks 2 MB) *</label>
+                    <input
+                        id="upload-file-input"
+                        name="thumbnail"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="mt-2 w-full border border-black/25 bg-white px-3 py-2.5 text-xs text-ink file:mr-3 file:border-0 file:bg-ink file:px-3 file:py-1.5 file:text-[10px] file:font-semibold file:uppercase file:tracking-[0.16em] file:text-white"
+                    />
+                    <p data-error-for="thumbnail" class="mt-1 min-h-[1rem] text-xs text-red-600" role="alert"></p>
+                </div>
+
+                <div id="upload-alert" class="hidden border px-4 py-3 text-xs font-medium" role="alert"></div>
+
+                <button
+                    id="upload-submit-btn"
+                    type="submit"
+                    class="w-full bg-ink px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-white transition hover:bg-neutral-800"
+                >
+                    Upload Thumbnail Sekarang
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="bg-ink py-6 text-center text-[10px] uppercase tracking-[0.18em] text-neutral-400">
+        &copy; 2026 FLIPPLAY CREATOR STUDIO — Protected by JWT &amp; RBAC Middleware
+    </footer>
+
+    <script src="./js/config.js" defer></script>
+    <script src="./js/api.js" defer></script>
+    <script src="./js/creator-studio.js" defer></script>
+</body>
+</html>
