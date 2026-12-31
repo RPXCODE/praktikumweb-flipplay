@@ -1,0 +1,213 @@
+{
+	"info": {
+		"_postman_id": "flipplay-uap-recently-viewed",
+		"name": "FlipPlay API - UAP Recently Viewed",
+		"description": "Postman Collection untuk menguji fitur Recently Viewed (UAP Pemrograman Web): pencatatan kunjungan otomatis saat membuka detail media, melihat riwayat terurut terbaru tanpa duplikasi, dan menghapus riwayat milik sendiri.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000/api"
+		},
+		{
+			"key": "user_token",
+			"value": ""
+		},
+		{
+			"key": "other_user_token",
+			"value": ""
+		},
+		{
+			"key": "media_id_1",
+			"value": "1"
+		},
+		{
+			"key": "media_id_2",
+			"value": "2"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Autentikasi (Siapkan Token)",
+			"item": [
+				{
+					"name": "Login User Utama (Simpan user_token) [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Login berhasil (200)', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"if (json.access_token) {",
+									"    pm.collectionVariables.set('user_token', json.access_token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"himam@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": "{{base_url}}/auth/login"
+					}
+				},
+				{
+					"name": "Login Creator (Simpan other_user_token) [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Login creator berhasil (200)', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"if (json.access_token) {",
+									"    pm.collectionVariables.set('other_user_token', json.access_token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"creator@flipplay.test\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": "{{base_url}}/auth/login"
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Pencatatan Kunjungan Otomatis (Detail Media)",
+			"item": [
+				{
+					"name": "Buka Detail Media 1 Tanpa Token (Publik, tidak tercatat) [200]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": "{{base_url}}/media/{{media_id_1}}"
+					}
+				},
+				{
+					"name": "Buka Detail Media 1 Dengan Token (Catat Otomatis) [200]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{user_token}}" }
+						],
+						"url": "{{base_url}}/media/{{media_id_1}}"
+					}
+				},
+				{
+					"name": "Buka Detail Media 2 Dengan Token (Catat Otomatis) [200]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{user_token}}" }
+						],
+						"url": "{{base_url}}/media/{{media_id_2}}"
+					}
+				},
+				{
+					"name": "Kunjungi Ulang Media 1 (Naik ke Teratas, Tanpa Duplikasi) [200]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{user_token}}" }
+						],
+						"url": "{{base_url}}/media/{{media_id_1}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Lihat Daftar Riwayat Kunjungan",
+			"item": [
+				{
+					"name": "Get Recently Viewed Tanpa Token (Ditolak) [401]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": "{{base_url}}/recently-viewed"
+					}
+				},
+				{
+					"name": "Get Recently Viewed Milik User Aktif [200]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{user_token}}" }
+						],
+						"url": "{{base_url}}/recently-viewed"
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Hapus Riwayat Kunjungan & Pembatasan Akses",
+			"item": [
+				{
+					"name": "User Lain Tidak Bisa Hapus Riwayat Milik User Utama [404]",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{other_user_token}}" }
+						],
+						"url": "{{base_url}}/recently-viewed/{{media_id_1}}"
+					}
+				},
+				{
+					"name": "Hapus Media 1 dari Riwayat Milik Sendiri [200]",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{user_token}}" }
+						],
+						"url": "{{base_url}}/recently-viewed/{{media_id_1}}"
+					}
+				},
+				{
+					"name": "Hapus Media 1 yang Sudah Dihapus (Not Found) [404]",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{user_token}}" }
+						],
+						"url": "{{base_url}}/recently-viewed/{{media_id_1}}"
+					}
+				}
+			]
+		}
+	]
+}

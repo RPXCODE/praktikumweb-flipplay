@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MediaResource;
 use App\Models\Media;
+use App\Models\RecentlyViewed;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -40,10 +41,29 @@ class MediaController extends Controller
 
     /**
      * Public Endpoint: Menampilkan detail satu media beserta pembuat dan pengguna kolektornya.
+     * Jika pengguna sedang terautentikasi (JWT valid), kunjungan dicatat otomatis ke recently_viewed.
      */
     public function show(Media $medium): JsonResponse
     {
         $medium->load(['creator', 'users']);
+
+        try {
+            $user = auth('api')->user();
+        } catch (\Throwable $e) {
+            $user = null;
+        }
+
+        if ($user) {
+            RecentlyViewed::updateOrCreate(
+                [
+                    'user_id' => $user->id,
+                    'media_id' => $medium->id,
+                ],
+                [
+                    'visited_at' => now(),
+                ]
+            );
+        }
 
         return (new MediaResource($medium))
             ->additional([

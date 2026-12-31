@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CreatorStudioController;
 use App\Http\Controllers\Api\MediaController;
+use App\Http\Controllers\Api\RecentlyViewedController;
 use App\Http\Controllers\Api\UserCollectionController;
 use Illuminate\Support\Facades\Route;
 
@@ -44,6 +45,10 @@ Route::middleware('auth:api')->group(function () {
     Route::get('users/{user}/collection', [UserCollectionController::class, 'getCollection'])->name('users.collection.index');
     Route::post('users/{user}/collection', [UserCollectionController::class, 'attachMedia'])->name('users.collection.attach');
     Route::delete('users/{user}/collection/{mediaId}', [UserCollectionController::class, 'detachMedia'])->name('users.collection.detach');
+
+    // Recently Viewed (Riwayat Kunjungan Media Pribadi)
+    Route::get('recently-viewed', [RecentlyViewedController::class, 'index'])->name('recently-viewed.index');
+    Route::delete('recently-viewed/{mediaId}', [RecentlyViewedController::class, 'destroy'])->name('recently-viewed.destroy');
 
     // =====================================================================
     // 3. CREATOR STUDIO ROUTES (Wajib JWT + Role 'creator' melalui RBAC)

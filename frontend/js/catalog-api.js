@@ -43,8 +43,17 @@
     const modalContentEl = document.querySelector("#api-detail-content");
     const modalCloseBtn = document.querySelector("#api-detail-close");
 
+    // Elemen Recently Viewed
+    const rvGridEl = document.querySelector("#recently-viewed-grid");
+    const rvGuestEl = document.querySelector("#recently-viewed-guest");
+    const rvLoadingEl = document.querySelector("#recently-viewed-loading");
+    const rvEmptyEl = document.querySelector("#recently-viewed-empty");
+    const rvToastEl = document.querySelector("#recently-viewed-toast");
+    const rvRefreshBtn = document.querySelector("#recently-viewed-refresh");
+
     let catalogItems = [];
     let userCollectionIds = new Set();
+    let recentlyViewedItems = [];
 
     const showToast = (message, tone = "success") => {
         if (!toastEl) return;
@@ -186,6 +195,130 @@
             .join("");
     };
 
+    const formatVisitedAt = (isoString) => {
+        if (!isoString) return "-";
+        const date = new Date(isoString);
+        if (Number.isNaN(date.getTime())) return "-";
+        return date.toLocaleString("id-ID", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+        });
+    };
+
+    const showRvToast = (message, tone = "success") => {
+        if (!rvToastEl) return;
+        rvToastEl.textContent = message;
+        rvToastEl.className =
+            tone === "error"
+                ? "mt-6 border border-red-300 bg-red-50 px-4 py-3 text-xs font-medium text-red-700"
+                : "mt-6 border border-ink bg-ivory px-4 py-3 text-xs font-medium text-ink";
+    };
+
+    const setRvState = (state) => {
+        if (!rvGridEl) return;
+        rvGuestEl?.classList.toggle("hidden", state !== "guest");
+        rvLoadingEl?.classList.toggle("hidden", state !== "loading");
+        rvEmptyEl?.classList.toggle("hidden", state !== "empty");
+        rvRefreshBtn?.classList.toggle("hidden", state === "guest");
+        if (state !== "ready") {
+            rvGridEl.innerHTML = "";
+        }
+    };
+
+    const renderRecentlyViewed = () => {
+        if (!rvGridEl) return;
+        if (!isLoggedIn()) {
+            setRvState("guest");
+            return;
+        }
+        if (recentlyViewedItems.length === 0) {
+            setRvState("empty");
+            return;
+        }
+
+        setRvState("ready");
+        rvGridEl.innerHTML = recentlyViewedItems
+            .map((entry) => {
+                const item = entry.media;
+                if (!item) return "";
+                const imgSrc = resolveMediaImage(item);
+                return `
+                    <article class="group flex flex-col border border-black/10 bg-ivory p-3">
+                        <div class="relative aspect-[3/4] overflow-hidden bg-[#dfddd8]">
+                            <img
+                                src="${escapeHTML(imgSrc)}"
+                                alt="Poster ${escapeHTML(item.title)}"
+                                loading="lazy"
+                                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                            />
+                            <span class="absolute left-2.5 top-2.5 bg-ink px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-white">
+                                ${escapeHTML(item.type)}
+                            </span>
+                        </div>
+                        <div class="mt-3 flex flex-1 flex-col justify-between">
+                            <div>
+                                <h3 class="line-clamp-2 font-display text-sm font-bold text-ink">${escapeHTML(item.title)}</h3>
+                                <p class="mt-1 text-xs text-neutral-500">
+                                    ${escapeHTML(item.genre || "-")} • ${escapeHTML(item.formatted_duration || `${item.duration_minutes} menit`)}
+                                </p>
+                                <p class="mt-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-600">
+                                    Dikunjungi: ${escapeHTML(formatVisitedAt(entry.visited_at))}
+                                </p>
+                            </div>
+                            <div class="mt-3 flex items-center justify-between border-t border-black/10 pt-2.5">
+                                <button
+                                    type="button"
+                                    data-api-detail="${item.id}"
+                                    class="api-detail-btn border-b border-ink pb-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink transition hover:opacity-65"
+                                >
+                                    Detail &rarr;
+                                </button>
+                                <button
+                                    type="button"
+                                    data-rv-delete="${item.id}"
+                                    data-title="${escapeHTML(item.title)}"
+                                    class="rv-delete-btn border border-red-300 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-red-700 transition hover:bg-red-700 hover:text-white"
+                                >
+                                    Hapus
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            })
+            .join("");
+    };
+
+    const loadRecentlyViewed = async () => {
+        if (!rvGridEl) return;
+        if (!isLoggedIn()) {
+            recentlyViewedItems = [];
+            setRvState("guest");
+            return;
+        }
+        setRvState("loading");
+        try {
+            const res = await apiFetch("/recently-viewed", {
+                method: "GET",
+                auth: true,
+                redirectOn401: false,
+            });
+            recentlyViewedItems = Array.isArray(res?.data) ? res.data : [];
+            renderRecentlyViewed();
+        } catch (error) {
+            if (error.status === 401) {
+                recentlyViewedItems = [];
+                setRvState("guest");
+                return;
+            }
+            setRvState("empty");
+            showRvToast(error.message || "Gagal memuat riwayat kunjungan.", "error");
+        }
+    };
+
     const loadCatalog = async () => {
         setState("loading");
 
@@ -199,6 +332,7 @@
             const [mediaRes] = await Promise.all([
                 apiFetch(`/media?${params.toString()}`, { method: "GET", auth: false, redirectOn401: false }),
                 loadUserCollectionIds(),
+                loadRecentlyViewed(),
             ]);
 
             catalogItems = Array.isArray(mediaRes?.data) ? mediaRes.data : [];
@@ -217,9 +351,17 @@
         modalContentEl.innerHTML = `<p class="py-8 text-center text-xs font-semibold uppercase tracking-[0.2em] text-ink">Memuat detail media...</p>`;
 
         try {
-            const res = await apiFetch(`/media/${mediaId}`, { method: "GET", auth: false, redirectOn401: false });
+            const res = await apiFetch(`/media/${mediaId}`, {
+                method: "GET",
+                auth: isLoggedIn(),
+                redirectOn401: false,
+            });
             const item = res?.data;
             if (!item) throw new Error("Data detail tidak ditemukan.");
+
+            if (isLoggedIn()) {
+                loadRecentlyViewed();
+            }
 
             const imgSrc = resolveMediaImage(item);
             const collectors = Array.isArray(item.collected_by_users) ? item.collected_by_users : [];
@@ -339,6 +481,47 @@
             }
         }
     });
+
+    if (rvGridEl) {
+        rvGridEl.addEventListener("click", async (event) => {
+            const detailBtn = event.target.closest(".api-detail-btn");
+            if (detailBtn) {
+                openDetailModal(Number(detailBtn.dataset.apiDetail));
+                return;
+            }
+
+            const delBtn = event.target.closest(".rv-delete-btn");
+            if (delBtn) {
+                const mediaId = Number(delBtn.dataset.rvDelete);
+                const title = delBtn.dataset.title || "Media";
+                delBtn.disabled = true;
+
+                try {
+                    const res = await apiFetch(`/recently-viewed/${mediaId}`, {
+                        method: "DELETE",
+                        auth: true,
+                        redirectOn401: true,
+                    });
+                    recentlyViewedItems = recentlyViewedItems.filter((entry) => entry.media_id !== mediaId);
+                    renderRecentlyViewed();
+                    showRvToast(res?.message || `'${title}' dihapus dari riwayat kunjungan.`, "success");
+                } catch (error) {
+                    if (error.status !== 401) {
+                        showRvToast(error.message || "Gagal menghapus riwayat kunjungan.", "error");
+                        delBtn.disabled = false;
+                    }
+                }
+            }
+        });
+    }
+
+    if (rvRefreshBtn) {
+        rvRefreshBtn.addEventListener("click", async () => {
+            setButtonLoading(rvRefreshBtn, true, "LOADING...");
+            await loadRecentlyViewed();
+            setButtonLoading(rvRefreshBtn, false);
+        });
+    }
 
     if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeDetailModal);
     if (modalEl) {

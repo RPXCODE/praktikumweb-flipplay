@@ -96,4 +96,12 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->hasMany(Media::class, 'creator_id');
     }
+
+    /**
+     * Relasi One-to-Many: Riwayat kunjungan media milik pengguna.
+     */
+    public function recentlyViewed(): HasMany
+    {
+        return $this->hasMany(RecentlyViewed::class);
+    }
 }

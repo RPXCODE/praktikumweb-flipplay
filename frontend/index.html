@@ -615,6 +615,53 @@
             </div>
         </section>
 
+        <!-- ==================== RECENTLY VIEWED SECTION (UAP DEVELOPMENT CHALLENGE) ==================== -->
+        <section id="recently-viewed" class="border-t border-black/10 bg-bone py-14 sm:py-16" aria-labelledby="recently-viewed-heading">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col justify-between gap-4 border-b border-black/10 pb-6 sm:flex-row sm:items-end">
+                    <div>
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.24em] text-neutral-600">
+                            UAP FEATURE • PERSONAL VISIT HISTORY
+                        </p>
+                        <h2 id="recently-viewed-heading" class="mt-2 font-display text-2xl font-extrabold uppercase tracking-tight text-ink sm:text-3xl">
+                            RECENTLY VIEWED
+                        </h2>
+                        <p class="mt-2 max-w-2xl text-xs leading-relaxed text-neutral-600 sm:text-sm">
+                            Daftar media yang terakhir Anda kunjungi (<code>GET /api/recently-viewed</code>). Kunjungan dicatat otomatis saat detail media dibuka dan diurutkan dari yang terbaru tanpa duplikasi.
+                        </p>
+                    </div>
+                    <button id="recently-viewed-refresh" type="button" class="hidden self-start border border-ink bg-white px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink transition hover:bg-ink hover:text-white sm:self-auto">
+                        Refresh Riwayat
+                    </button>
+                </div>
+
+                <div id="recently-viewed-toast" class="mt-6 hidden" role="status"></div>
+
+                <!-- Guest State -->
+                <div id="recently-viewed-guest" class="mt-8 hidden border border-black/15 bg-ivory p-8 text-center">
+                    <p class="font-display text-sm font-bold uppercase tracking-[0.16em] text-ink">Masuk untuk Melihat Riwayat Kunjungan</p>
+                    <p class="mt-1 text-xs text-neutral-600">Riwayat kunjungan media bersifat pribadi dan tersimpan untuk pengguna yang sedang masuk.</p>
+                    <a href="./login.html" class="mt-4 inline-block bg-ink px-6 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-neutral-800">
+                        Login Sekarang &rarr;
+                    </a>
+                </div>
+
+                <!-- Loading State -->
+                <div id="recently-viewed-loading" class="mt-8 hidden text-xs font-semibold uppercase tracking-[0.2em] text-ink" role="status">
+                    Memuat riwayat kunjungan media...
+                </div>
+
+                <!-- Empty State -->
+                <div id="recently-viewed-empty" class="mt-8 hidden border border-black/15 bg-ivory p-8 text-center">
+                    <p class="font-display text-sm font-bold uppercase tracking-[0.16em] text-ink">Belum Ada Riwayat Kunjungan</p>
+                    <p class="mt-1 text-xs text-neutral-600">Klik tombol <strong>Detail &rarr;</strong> pada salah satu media di katalog di atas untuk mencatat kunjungan pertama Anda.</p>
+                </div>
+
+                <!-- Recently Viewed Grid -->
+                <div id="recently-viewed-grid" class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"></div>
+            </div>
+        </section>
+
         <!-- Modal Detail Media dari Backend API (GET /api/media/{id}) -->
         <div id="api-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Detail Media Database">
             <div class="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto border border-black/20 bg-ivory p-6 shadow-2xl sm:p-8">

@@ -15,6 +15,12 @@
 - **Modul 4 (Laravel 12 REST API CRUD & Relasi):** Eloquent `Media` & `User` dengan relasi Many-to-Many (`media_user`), Migration, Form Request Validation, API Resource (`whenLoaded`), pencarian judul, dan custom action *attach/detach* koleksi pengguna.
 - **Modul 5 (JWT, RBAC, Creator Studio, File Upload):** Autentikasi JWT (`php-open-source-saver/jwt-auth`) dengan blacklist logout, pemisahan public/protected route, middleware `role:creator`, CRUD Creator Studio, dan unggah file thumbnail ke disk `public` (`storage:link`).
 - **Modul 6 (Integrasi Frontend ↔ Backend API):** Konfigurasi CORS (`config/cors.php`), base URL & `apiFetch()` terpusat (`frontend/js/config.js`, `frontend/js/api.js`), halaman Register/Login/Logout, route guard RBAC Creator Studio, CRUD konten + upload thumbnail via `FormData`, integrasi katalog utama (`GET /api/media`), dan manajemen Koleksi Pribadi (`frontend/collection.html`).
+- **UAP Development Challenge (*Recently Viewed*):** Pencatatan kunjungan media otomatis saat pengguna terautentikasi membuka detail media (`GET /api/media/{id}`), daftar riwayat kunjungan pribadi terurut dari terbaru ke terlama tanpa duplikasi (`GET /api/recently-viewed`), serta penghapusan riwayat kunjungan milik sendiri (`DELETE /api/recently-viewed/{mediaId}`) yang terintegrasi di `frontend/index.html` (`#recently-viewed`).
+
+### Catatan & Pengujian UAP
+- **Tabel Baru:** `recently_viewed` (`id`, `user_id`, `media_id`, `visited_at`, dengan *unique constraint* `[user_id, media_id]`).
+- **Postman Collection UAP:** `FlipPlay_API_UAP_RecentlyViewed.postman_collection.json`.
+- **Automated Test:** `tests/Feature/RecentlyViewedTest.php`.
 
 ---
 
@@ -154,6 +160,12 @@ Klik kanan `frontend/index.html` → **Open with Live Server**.
    - Klik **Upload Thumbnail** untuk mengunggah/mengganti cover gambar ke disk `public` (`POST /api/creator-studio/media/{id}/thumbnail`) — gambar langsung tampil melalui `thumbnail_url` publik di Creator Studio maupun Halaman Utama.
    - Klik **Hapus** untuk menghapus konten beserta file thumbnail-nya dengan konfirmasi.
 
+6. **Recently Viewed — Riwayat Kunjungan Media (`index.html#recently-viewed`):**
+   - Login sebagai `user` atau `creator`, lalu buka **Detail →** pada salah satu media di **FLIPPLAY DATABASE CATALOG**.
+   - Kunjungan tercatat otomatis oleh backend (dengan timestamp server) dan langsung tampil di section **RECENTLY VIEWED** terurut dari kunjungan terbaru ke terlama tanpa duplikasi (jika media yang sama dibuka ulang, media tersebut naik ke urutan teratas).
+   - Klik **Hapus** pada kartu di **RECENTLY VIEWED** untuk menghapus media tersebut dari riwayat kunjungan pribadi (`DELETE /api/recently-viewed/{mediaId}`).
+   - **Status Implementasi Pasca-UAP:** Seluruh kebutuhan fitur *Recently Viewed* telah selesai diimplementasikan dan diverifikasi melalui 27 automated test (`php artisan test`) serta Postman Collection.
+
 ---
 
 ## Dokumentasi Endpoint API
@@ -167,7 +179,9 @@ Base URL lokal: `http://127.0.0.1:8000/api`
 | `GET` | `/api/auth/me` | JWT (`auth:api`) | `user`, `creator` | Mengambil profil pengguna yang sedang login. |
 | `POST` | `/api/auth/logout` | JWT (`auth:api`) | `user`, `creator` | Logout dan mem-blacklist token JWT agar tidak bisa dipakai lagi. |
 | `GET` | `/api/media` | Public | - | Daftar seluruh katalog media (mendukung `?search=`, `?type=`, `?genre=`). |
-| `GET` | `/api/media/{medium}` | Public | - | Detail satu media beserta creator dan daftar kolektornya. |
+| `GET` | `/api/media/{medium}` | Public / Optional JWT | - | Detail satu media; otomatis mencatat/memperbarui riwayat `recently_viewed` jika user login. |
+| `GET` | `/api/recently-viewed` | JWT (`auth:api`) | `user`, `creator` | Daftar riwayat kunjungan media milik user aktif (urut terbaru, tanpa duplikasi). |
+| `DELETE` | `/api/recently-viewed/{mediaId}` | JWT (`auth:api`) | `user`, `creator` | Menghapus media tertentu dari riwayat kunjungan milik user aktif (`404` jika bukan miliknya). |
 | `GET` | `/api/users` | JWT (`auth:api`) | `user`, `creator` | Daftar seluruh pengguna beserta jumlah koleksi media. |
 | `GET` | `/api/users/{user}` | JWT (`auth:api`) | `user`, `creator` | Detail profil satu pengguna. |
 | `GET` | `/api/users/{user}/collection` | JWT (`auth:api`) | `user`, `creator` | Mengambil koleksi media pribadi milik pengguna (`belongsToMany`). |
@@ -185,6 +199,7 @@ Base URL lokal: `http://127.0.0.1:8000/api`
 ## Postman Collection
 
 Repository ini menyertakan file Postman Collection siap import untuk pengujian seluruh skenario berhasil & gagal:
+- `FlipPlay_API_UAP_RecentlyViewed.postman_collection.json` — Pengujian fitur UAP *Recently Viewed* (pencatatan otomatis saat buka detail media, daftar riwayat terurut terbaru tanpa duplikasi, & hapus riwayat milik sendiri + pembatasan akses).
 - `FlipPlay_API_Modul6.postman_collection.json` — Pengujian lengkap Full-Stack Modul 6 (JWT Auth, Proteksi Route, RBAC, Creator Studio CRUD, Upload Thumbnail, Katalog Publik, & Koleksi Pribadi User).
 - `FlipPlay_API_Modul5.postman_collection.json` — Pengujian JWT Auth, Proteksi Route, RBAC, Creator Studio CRUD, dan Upload Thumbnail Modul 5.
 - `FlipPlay_API_Modul4.postman_collection.json` — Pengujian CRUD & Relasi Koleksi Pengguna Modul 4.
