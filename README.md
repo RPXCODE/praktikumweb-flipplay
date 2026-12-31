@@ -185,5 +185,6 @@ Base URL lokal: `http://127.0.0.1:8000/api`
 ## Postman Collection
 
 Repository ini menyertakan file Postman Collection siap import untuk pengujian seluruh skenario berhasil & gagal:
-- `FlipPlay_API_Modul5.postman_collection.json` — Pengujian lengkap JWT Auth, Proteksi Route, RBAC, Creator Studio CRUD, dan Upload Thumbnail.
+- `FlipPlay_API_Modul6.postman_collection.json` — Pengujian lengkap Full-Stack Modul 6 (JWT Auth, Proteksi Route, RBAC, Creator Studio CRUD, Upload Thumbnail, Katalog Publik, & Koleksi Pribadi User).
+- `FlipPlay_API_Modul5.postman_collection.json` — Pengujian JWT Auth, Proteksi Route, RBAC, Creator Studio CRUD, dan Upload Thumbnail Modul 5.
 - `FlipPlay_API_Modul4.postman_collection.json` — Pengujian CRUD & Relasi Koleksi Pengguna Modul 4.
