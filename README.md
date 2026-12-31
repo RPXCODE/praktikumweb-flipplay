@@ -2,6 +2,9 @@
 
 **FlipPlay** adalah platform hiburan digital terpadu yang menggabungkan pengalaman **streaming video (Anime & Drama / Movie)**, **digital reading (Manga & Light Novel)**, **musik**, **koleksi pribadi pengguna**, serta **Creator Studio** berbasis **Laravel 12 REST API + JWT Auth + RBAC + Vanilla JavaScript & Tailwind CSS v4**.
 
+- **Live Frontend:** https://flipplay.rabaxi.com
+- **Live Backend API:** https://api-fp.rabaxi.com/api/media
+
 ---
 
 ## Ringkasan Fitur per Modul
@@ -128,6 +131,28 @@ Klik kanan `frontend/index.html` → **Open with Live Server**.
 | **`user`** | Demo User | `demo@example.com` | `password123` | Katalog & My Collection |
 
 > Akun baru yang didaftarkan melalui `/register.html` (`POST /api/auth/register`) selalu mendapatkan role default `user`.
+
+---
+
+## Cara Penggunaan Fitur
+
+1. **Eksplorasi Halaman Utama & Katalog Database (`index.html`):**
+   - Jelajahi 4 kategori utama FlipPlay (**Anime, Drama, Manga, Light Novel**) dan formulir kontak dengan validasi per field.
+   - Scroll ke bagian **FLIPPLAY DATABASE CATALOG** untuk melihat konten `Movie` & `Music` asli dari database Laravel (`GET /api/media`), mencari judul, memfilter jenis media, dan membuka detail (creator & daftar kolektor).
+2. **Penemuan Media Real-Time di *The Vibe Grid* (`vibe-grid.html`):**
+   - Gunakan kolom **Unified Search** untuk menyaring judul/genre secara real-time.
+   - Klik tombol filter **4 Kategori** (`Anime`, `Drama`, `Manga`, `Light Novel`) atau tombol **Aura-Based Discovery** (`High Energy`, `Melancholy`, `Binge Mode`, `Cozy & Fantasy`), urutkan skor/judul, simpan ke watchlist, dan buka modal detail.
+3. **Registrasi, Login JWT, & Logout (`register.html` & `login.html`):**
+   - Daftarkan akun baru di `register.html` (otomatis mendapat role `user`), lalu masuk melalui `login.html` (tersedia juga tombol cepat pengisian akun demo `creator` & `user`).
+   - Token JWT dan profil `role` tersimpan di `localStorage` dan otomatis dilampirkan di header `Authorization: Bearer` pada setiap request protected via `apiFetch()`.
+   - Klik **Logout** untuk memanggil `POST /api/auth/logout`, mem-blacklist token di server, dan membersihkan sesi lokal.
+4. **Manajemen Koleksi Pribadi (`collection.html`):**
+   - Login sebagai `user` atau `creator`, lalu buka **My Collection** (atau klik ikon hati pada kartu katalog utama) untuk menambah (`POST /api/users/{id}/collection`) dan menghapus (`DELETE /api/users/{id}/collection/{mediaId}`) media pada koleksi pribadi.
+5. **Creator Studio — CRUD & Upload Thumbnail (`creator-studio.html`, khusus role `creator`):**
+   - Menu **Studio** hanya muncul untuk akun ber-role `creator`; jika diakses langsung oleh guest atau role `user`, route guard langsung mengalihkan ke `login.html` dengan pesan `403`.
+   - Gunakan form di sebelah kiri untuk **Tambah** (`POST`) atau klik **Edit** (`PUT`) konten `movie`/`music` beserta upload thumbnail via `FormData` (error validasi `422` tampil per field dan tombol submit dinonaktifkan selama loading).
+   - Klik **Upload Thumbnail** untuk mengunggah/mengganti cover gambar ke disk `public` (`POST /api/creator-studio/media/{id}/thumbnail`) — gambar langsung tampil melalui `thumbnail_url` publik di Creator Studio maupun Halaman Utama.
+   - Klik **Hapus** untuk menghapus konten beserta file thumbnail-nya dengan konfirmasi.
 
 ---
 

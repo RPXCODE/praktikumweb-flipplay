@@ -22,6 +22,7 @@ yarn-error.log
 /.vscode
 /.zed
 
-# File panduan lokal (tidak di-upload ke GitHub)
+# File panduan lokal & paket deploy aaPanel (tidak di-upload ke GitHub)
 PANDUAN_DEMO.md
 README_MODUL4.md
+deploy-aapanel/

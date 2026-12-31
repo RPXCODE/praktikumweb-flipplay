@@ -11,10 +11,13 @@
 
     const {
         apiFetch,
+        clearAuthSession,
         escapeHTML,
         getCurrentUser,
+        getToken,
         initAuthNavbar,
         isLoggedIn,
+        refreshSessionProfile,
         resolveMediaImage,
         setButtonLoading,
     } = window.FlipPlayAPI;
@@ -67,24 +70,38 @@
 
     const loadUserCollectionIds = async () => {
         userCollectionIds = new Set();
+
+        // Jika token dihapus manual di DevTools sementara data user masih tersisa di localStorage
+        if (!getToken() && getCurrentUser()) {
+            clearAuthSession();
+            window.location.href = "./login.html?reason=session_expired";
+            return;
+        }
+
         if (!isLoggedIn()) return;
 
-        const user = getCurrentUser();
-        if (!user?.id) return;
-
         try {
+            // Verifikasi sesi ke backend: jika akun dihapus di XAMPP / token kedaluwarsa (401),
+            // apiFetch otomatis membersihkan sesi & mengalihkan ke login.html?reason=session_expired
+            const freshUser = await refreshSessionProfile({ redirectOn401: true });
+            const user = freshUser || getCurrentUser();
+            if (!user?.id) return;
+
             const res = await apiFetch(`/users/${user.id}/collection`, {
                 method: "GET",
                 auth: true,
-                redirectOn401: false,
+                redirectOn401: true,
             });
             const list = Array.isArray(res?.data?.media_collection) ? res.data.media_collection : [];
             userCollectionIds = new Set(list.map((m) => m.id));
             if (navCollectionCount) {
                 navCollectionCount.textContent = String(userCollectionIds.size);
             }
-        } catch {
-            // Abaikan error koleksi di halaman publik agar katalog utama tetap tampil
+        } catch (error) {
+            if (error.status === 401) {
+                throw error;
+            }
+            // Abaikan error jaringan/non-401 pada koleksi agar katalog publik tetap tampil
         }
     };
 
@@ -187,6 +204,7 @@
             catalogItems = Array.isArray(mediaRes?.data) ? mediaRes.data : [];
             renderCatalog();
         } catch (error) {
+            if (error.status === 401) return;
             setState("error", error.message);
         }
     };
@@ -274,6 +292,12 @@
 
         const colBtn = event.target.closest(".col-toggle-btn");
         if (colBtn) {
+            if (!getToken() && getCurrentUser()) {
+                clearAuthSession();
+                window.location.href = "./login.html?reason=session_expired";
+                return;
+            }
+
             if (!isLoggedIn()) {
                 window.location.href = "./login.html?reason=auth_required";
                 return;
